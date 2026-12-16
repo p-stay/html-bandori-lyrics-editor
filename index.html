@@ -156,6 +156,7 @@ body.call section.edit>*:not(#callBox){display:none!important}
 .cacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .cb.co{border-style:dashed;border-color:var(--call);background:#fffaf4}
 body.viewer .tabs,body.viewer #charBox,body.viewer #fileRow,body.viewer section.edit,body.viewer #linkRow,body.viewer #introHint{display:none!important}
+body.viewer #impBox{display:none}
 </style>
 </head>
 <body>
@@ -170,6 +171,11 @@ body.viewer .tabs,body.viewer #charBox,body.viewer #fileRow,body.viewer section.
     <p class="hint" id="introHint">유튜브 링크를 붙여넣으면 바로 시작해요.</p>
     <div class="row" id="linkRow"><input id="url" placeholder="https://youtu.be/…" aria-label="유튜브 링크" autofocus><button class="primary" id="load">시작</button></div>
     <p id="introMsg" class="hint" style="min-height:1.2em"></p>
+    <details id="impBox">
+      <summary>기존 songs.json 가져오기 (뷰어에 올린 곡)</summary>
+      <div class="row" style="margin-top:8px"><input id="impUrl" placeholder="뷰어 주소" aria-label="뷰어 주소"><button id="impUrlBtn">주소에서 가져오기</button></div>
+      <div class="row" style="margin-top:8px"><button id="impFileBtn">파일로 가져오기</button><span class="hint" style="margin:0">songs.json을 이 화면에 끌어다 놓아도 돼요</span></div>
+    </details>
     <div id="introList"></div>
   </div>
 </div>
@@ -191,7 +197,7 @@ body.viewer .tabs,body.viewer #charBox,body.viewer #fileRow,body.viewer section.
     <div class="row" id="fileRow">
       <button id="exportOne" title="지금 열린 곡 하나만 파일로 저장">이 곡만 내보내기</button>
       <button id="export" title="모든 곡을 합쳐 공유용 songs.json 만들기">전체 songs.json 내보내기</button>
-      <button id="import">불러오기</button>
+      <button id="import">songs.json 가져오기</button>
       <button id="del">이 곡 삭제</button>
       <input type="file" id="file" accept=".json" hidden>
     </div>
@@ -259,12 +265,16 @@ function normAct(a){
 }
 const gic=(t,m)=>`<span class="gic">${TOOLS.find(x=>x.id===t).svg}${MOTIONS.find(x=>x.id===m).svg}</span>`;
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
+function parseSongs(j){
+  const sg=(j&&j.songs)||j||{},songs={};
+  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
+  const ch=((j&&j.chars)||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
+  return{songs,chars:ch};
+}
 async function loadShared(){
   try{
-    const r=await fetch('songs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-    const j=await r.json(),sg=j.songs||j;
-    Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))shared[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
-    sharedChars=(j.chars||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
+    const r=await fetch('songs.json?v='+Date.now(),{cache:'no-store'});
+    if(r.ok){const p=parseSongs(await r.json());shared=p.songs;sharedChars=p.chars}
   }catch(e){}
   sharedLoaded=true;refreshLib();if(cur)render();
 }
@@ -555,8 +565,43 @@ $('exportOne').onclick=()=>{
   if(!cur||!saveCur())return setStatus('내보낼 곡이 없어요. 곡을 열고 가사를 먼저 입력해주세요');
   dl({songs:{[cur.id]:curSong()},chars:allChars()},cur.id+'.json');
 };
+function importData(j){
+  const p=parseSongs(j),ids=Object.keys(p.songs);
+  if(!ids.length){setStatus('가져올 곡이 없어요. songs.json 파일이 맞는지 확인해주세요');return 0}
+  const dup=ids.filter(k=>db[k]);let over=true;
+  if(dup.length)over=confirm('이미 저장된 '+dup.length+'곡이 있어요. 가져온 내용으로 덮어쓸까요?\n(취소하면 새로운 곡만 추가돼요)');
+  let n=0;ids.forEach(k=>{if(db[k]&&!over)return;db[k]=p.songs[k];n++});
+  p.chars.forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)});
+  persist();persistChars();refreshLib();renderChars();renderRows();
+  setStatus(n+'곡을 가져왔어요. 곡 목록에서 골라 열어보세요');return n;
+}
+async function importUrl(u){
+  u=(u||'').trim();if(!u)return setStatus('뷰어 주소를 입력해주세요');
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const base=/\.json(\?|$)/i.test(u)?u:u.replace(/\/?$/,'/')+'songs.json';
+  try{
+    const r=await fetch(base+(base.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('http '+r.status);
+    importData(await r.json());
+    try{localStorage.setItem('lyricsync:srcurl',u)}catch(e){}
+  }catch(e){setStatus('주소에서 가져오지 못했어요. 주소를 확인하거나, songs.json을 받아서 “파일로 가져오기”를 써주세요')}
+}
+async function importFile(f){
+  if(!f)return;
+  try{importData(JSON.parse(await f.text()))}catch(e){setStatus('파일을 읽을 수 없어요. songs.json 파일인지 확인해주세요')}
+}
 $('import').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.songs){Object.assign(db,j.songs);(j.chars||[]).forEach(c=>{if(!chars.some(x=>x.id===c.id))chars.push(c)})}else Object.assign(db,j);persist();persistChars();refreshLib();renderChars();renderRows();setStatus('백업을 불러왔어요')}catch(err){setStatus('파일을 읽을 수 없어요')}e.target.value=''};
+$('impFileBtn').onclick=()=>$('file').click();
+$('impUrlBtn').onclick=()=>importUrl($('impUrl').value);
+$('impUrl').addEventListener('keydown',e=>{if(e.key==='Enter')importUrl($('impUrl').value)});
+$('file').onchange=async e=>{await importFile(e.target.files[0]);e.target.value=''};
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(SITE!=='editor'||!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;
+  e.preventDefault();
+  if(ev==='drop'){const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))importFile(f)}
+}));
+try{$('impUrl').value=localStorage.getItem('lyricsync:srcurl')||''}catch(e){}
+if(!$('impUrl').value)$('impUrl').value='https://p-stay.github.io/html-bandori-lyrics/';
 
 function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1;else{fitAll();fitCall()}}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
@@ -594,6 +639,7 @@ applyVO();
 if(SITE==='viewer')$('introT').textContent='어떤 곡을 볼까요?';
 let savedMode='normal';if(SITE==='editor'){try{savedMode=localStorage.getItem('lyricsync:mode')==='call'?'call':'normal'}catch(e){}}
 loadDb();renderChars();refreshLib();render();setMode(savedMode);if(SITE==='viewer')loadShared();
+if(SITE==='editor'&&!Object.keys(db).length)$('impBox').open=true;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
 </script>
 </body>
