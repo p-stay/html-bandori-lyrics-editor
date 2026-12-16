@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>가사 에디터</title>
+<title>뱅드림 콜 가이드 에디터</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f6fb;--panel:#ffffff;--line:#d9deee;--dim:#7a8099;--text:#1c2033;--hi:#3558f0;--ok:#12a37a;--call:#ff8a1f}
@@ -164,26 +164,65 @@ body.viewer #impBox{display:none}
 @media(hover:hover) and (pointer:fine){.uns:hover::after{opacity:1}}
 .ob.on{background:#fff3d6;border-color:#d98e00;color:#8a5a00}
 .unl{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;cursor:pointer}
+/* 뷰어 홈 / 태그 / 패치노트 */
+.brand{font-weight:800;align-self:center;margin-right:6px}
+body.viewer #lib,body.viewer #tagRow,body.editor #introSub,body.editor #filters,body.editor #introFoot,body.editor #patchHdr,body.editor #patch{display:none!important}
+body.vo #patchHdr{display:none}
+body.viewer #intro .card{width:min(680px,100%)}
+#filters{display:flex;flex-direction:column;gap:8px}
+.fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{border-radius:99px;padding:5px 12px;font-size:.85rem}
+.fchip[aria-pressed=true]{background:var(--hi);color:#fff;border-color:var(--hi);font-weight:800}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px 14px;width:100%}
+.sc .st{font-weight:800}
+.sb{display:flex;gap:6px;flex-wrap:wrap}
+.bd{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.72rem;font-weight:500;color:#fff;background:#6f7390;vertical-align:.1em;margin-left:4px}
+.sb .bd{margin-left:0}
+.bd.band-millsage{background:#7a5af8}.bd.band-ikka{background:#e0531f}
+.bd.diff-easy{background:#1b9e6b}.bd.diff-normal{background:#c98400}.bd.diff-hard{background:#d6334b}
+#introFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+.modal{position:fixed;inset:0;background:rgba(20,22,40,.5);display:flex;overflow:auto;z-index:30;padding:16px}
+.modal.hide{display:none}
+.mcard{margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px}
+.mcard h3{margin:10px 0 4px;font-size:1rem}
+.mcard ul{margin:0;padding-left:1.2em;line-height:1.7}
 </style>
 </head>
 <body>
 <header>
+  <span id="brand" class="brand"></span>
   <button id="change">곡 바꾸기</button>
   <select id="lib" aria-label="저장된 곡"><option value="">저장된 곡</option></select>
+  <button class="patchOpen" id="patchHdr">패치노트</button>
   <div class="seg" id="modeSeg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div>
 </header>
+<div id="patch" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="patchT">
+  <div class="mcard">
+    <h2 id="patchT" style="margin:0">업데이트 안내</h2>
+    <div id="patchBody"></div>
+    <label class="unl"><input type="checkbox" id="patchHide"> 업데이트 팝업 다시 보지 않기</label>
+    <div class="row"><button class="primary" id="patchOk">확인</button></div>
+  </div>
+</div>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card">
     <h1 id="introT">어떤 곡을 맞춰볼까요?</h1>
+    <p class="hint" id="introSub">곡을 골라서 가사와 콜을 확인하세요</p>
     <p class="hint" id="introHint">유튜브 링크를 붙여넣으면 바로 시작해요.</p>
     <div class="row" id="linkRow"><input id="url" placeholder="https://youtu.be/…" aria-label="유튜브 링크" autofocus><button class="primary" id="load">시작</button></div>
     <p id="introMsg" class="hint" style="min-height:1.2em"></p>
+    <div id="filters">
+      <input id="fq" type="search" placeholder="곡 제목 검색" aria-label="곡 제목 검색">
+      <div class="fg" id="fBand"></div>
+      <div class="fg" id="fDiff"></div>
+    </div>
     <details id="impBox">
       <summary>기존 songs.json 가져오기 (뷰어에 올린 곡)</summary>
       <div class="row" style="margin-top:8px"><input id="impUrl" placeholder="뷰어 주소" aria-label="뷰어 주소"><button id="impUrlBtn">주소에서 가져오기</button></div>
       <div class="row" style="margin-top:8px"><button id="impFileBtn">파일로 가져오기</button><span class="hint" style="margin:0">songs.json을 이 화면에 끌어다 놓아도 돼요</span></div>
     </details>
     <div id="introList"></div>
+    <div id="introFoot"><button class="patchOpen">📋 패치노트</button><span class="hint" id="verTxt" style="margin:0"></span></div>
   </div>
 </div>
 <main>
@@ -191,6 +230,7 @@ body.viewer #impBox{display:none}
     <div id="playerBox"><div id="yt"></div></div>
     <p id="title">곡을 불러오세요</p>
     <div id="status"></div>
+    <div class="row" id="tagRow"><label class="unl">밴드 <select id="bandSel" aria-label="밴드"></select></label><label class="unl">콜 난이도 <select id="diffSel" aria-label="콜 난이도"></select></label></div>
     <div id="vobar" class="only-vo"><button id="pp" class="primary">▶ 재생</button><button id="change2">곡 바꾸기</button></div>
     <div class="tabs">
       <button id="tabView" aria-pressed="true">가사 보기</button>
@@ -263,6 +303,19 @@ const MOTIONS=[
  {id:'shake',name:'흔들기',svg:arrow('M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5')},
  {id:'rise',name:'위로 천천히',svg:arrow('M12 20V5M6 11l6-6 6 6')}
 ];
+const BANDS=[{id:'millsage',name:'millsage'},{id:'ikka',name:'일가 Dumb Rock!'}];
+const DIFFS=[{id:'easy',name:'쉬움'},{id:'normal',name:'보통'},{id:'hard',name:'어려움'}];
+// ★ 새 버전을 낼 때: VERSION을 올리고 PATCHNOTES 맨 위에 항목을 추가하세요
+const VERSION='1.0.0';
+const PATCHNOTES=[
+ {v:'1.0.0',date:'2026-12-16',items:[
+  '뱅드림 콜 가이드를 열었어요',
+  '곡을 밴드(millsage, 일가 Dumb Rock!)와 콜 난이도(쉬움·보통·어려움)로 골라보고 제목으로 검색할 수 있어요',
+  '일반 모드: 가사가 노래에 맞춰 자동으로 넘어가요 (원문·발음·번역을 함께 볼 수 있어요)',
+  '콜 모드: 빛나는 파트, 박수·블레이드·수건 동작 구간, 간주 콜을 볼 수 있어요',
+  '확실하지 않은 정보에는 ⚠ 표시가 붙어요 (PC는 마우스를 올리고, 모바일은 눌러서 확인)'
+ ]}
+];
 let lastTool='blade',lastMotion='shake';
 const UNS=`<button class="uns" type="button" data-tip="해당 정보는 확실하지 않아요" aria-label="확실하지 않은 정보: 해당 정보는 확실하지 않아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2L22 20.5H2z" fill="#fff3d6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg></button>`;
 function normAct(a){
@@ -275,7 +328,7 @@ const gic=(t,m)=>`<span class="gic">${TOOLS.find(x=>x.id===t).svg}${MOTIONS.find
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 function parseSongs(j){
   const sg=(j&&j.songs)||j||{},songs={};
-  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,un:l.un===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
+  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),band:BANDS.some(b=>b.id===o.band)?o.band:undefined,diff:DIFFS.some(d=>d.id===o.diff)?o.diff:undefined,lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,un:l.un===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
   const ch=((j&&j.chars)||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
   return{songs,chars:ch};
 }
@@ -319,7 +372,7 @@ async function openUrl(u){
   const n=norm(title);
   if(n&&!viewOnly){const pool2={...shared,...db};for(const k in pool2){const m=norm(pool2[k].title);if(m&&(n.includes(m)||m.includes(n))){
     if(confirm('저장된 “'+pool2[k].title+'” 가사와 같은 곡인가요?\n(확인 → 이 가사를 이 영상에 연결)')){
-      db[id]={title:title||pool2[k].title,lines:JSON.parse(JSON.stringify(pool2[k].lines))};persist();refreshLib();return openSong(id)}}}}
+      db[id]={title:title||pool2[k].title,lines:JSON.parse(JSON.stringify(pool2[k].lines)),band:pool2[k].band,diff:pool2[k].diff};persist();refreshLib();return openSong(id)}}}}
   cur={id,src:'new',title:title||'(제목 없음)',lines:[]};
   render();play(id);setStatus(viewOnly?'이 곡은 등록된 가사가 없어요':'저장된 가사가 없어요. 편집·싱크에서 만들어주세요.');
 }
@@ -341,12 +394,25 @@ function openSong(id,src){
   src=src||(shared[id]?'shared':'local');
   const o=src==='shared'?shared[id]:db[id];if(!o)return;
   hideIntro();
-  cur={id,src,title:o.title,lines:src==='local'?o.lines:JSON.parse(JSON.stringify(o.lines))};
+  cur={id,src,title:o.title,lines:src==='local'?o.lines:JSON.parse(JSON.stringify(o.lines)),band:o.band,diff:o.diff};
   play(id);render();refreshLib();
   setStatus(src==='shared'&&!viewOnly?'공유된 곡이에요. 고쳐서 저장하면 “내 곡”으로 따로 저장돼요 (공유본은 그대로)':'');
 }
-function showTitle(){$('title').textContent=cur?cur.title:'곡을 불러오세요'}
-function curSong(){return{title:cur.title,lines:cur.lines}}
+const badges=o=>{const b=BANDS.find(x=>x.id===o.band),d=DIFFS.find(x=>x.id===o.diff);return (b?`<span class="bd band-${b.id}">${esc(b.name)}</span>`:'')+(d?`<span class="bd diff-${d.id}">콜 ${esc(d.name)}</span>`:'')};
+function showTitle(){$('title').innerHTML=cur?esc(cur.title)+badges(cur):'곡을 불러오세요'}
+const SK='bdcg:seenVer',HK='bdcg:hideUpd';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+function openPatch(all){
+  const list=all?PATCHNOTES:PATCHNOTES.filter(n=>n.v===VERSION);
+  $('patchBody').innerHTML=list.map(n=>`<h3>v${esc(n.v)} <span class="hint" style="margin:0">${esc(n.date)}</span></h3><ul>${n.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('');
+  $('patchT').textContent=all?'패치노트':'업데이트 안내 · v'+VERSION;
+  $('patchHide').checked=lsGet(HK)==='1';
+  $('patch').classList.remove('hide');$('patchOk').focus();
+}
+function closePatch(){lsSet(SK,VERSION);lsSet(HK,$('patchHide').checked?'1':null);$('patch').classList.add('hide')}
+function syncTags(){$('bandSel').value=(cur&&cur.band)||'';$('diffSel').value=(cur&&cur.diff)||''}
+function curSong(){return{title:cur.title,lines:cur.lines,band:cur.band,diff:cur.diff}}
 const sameAsShared=()=>cur&&cur.src==='shared'&&shared[cur.id]&&JSON.stringify(cur.lines)===JSON.stringify(shared[cur.id].lines);
 
 function lineTime(i){const L=cur.lines;if(!L[i].co)return L[i].t;for(let k=i-1;k>=0;k--)if(!L[k].co)return L[k].t;return null}
@@ -363,7 +429,7 @@ function renderLyrics(){
 }
 const rawText=()=>(cur?cur.lines:[]).filter(l=>!l.co).map(l=>l.text).join('\n\n');
 function render(){
-  showTitle();
+  showTitle();syncTags();
   $('raw').value=rawText();
   $('bulk').open=!(cur&&cur.lines.length);
   selChar=null;renderLyrics();renderRows();renderCall();
@@ -550,13 +616,37 @@ $('del').onclick=()=>{
   if(shared[id])openSong(id,'shared');else{cur.lines=[];cur.src='new';render();refreshLib()}
   setStatus('삭제했어요');
 };
+let fBand='',fDiff='',fQ='';
+function matchF(o){
+  if(fBand&&o.band!==fBand)return false;
+  if(fDiff&&o.diff!==fDiff)return false;
+  if(fQ&&!(o.title||'').toLowerCase().includes(fQ.toLowerCase()))return false;
+  return true;
+}
+function renderIntroList(){
+  const sh=Object.keys(shared).filter(k=>matchF(shared[k])),lo=Object.keys(db).filter(k=>matchF(db[k]));
+  const card=(src,k,o)=>`<button class="sc" data-src="${src}" data-id="${esc(k)}"><span class="st">${esc(o[k].title||k)}</span><span class="sb">${badges(o[k])}</span></button>`;
+  let h='';
+  if(sh.length)h+=`<p class="hint">${SITE==='viewer'?'곡 '+sh.length+'개':'🌐 공유된 곡'}</p>${sh.map(k=>card('shared',k,shared)).join('')}`;
+  if(lo.length)h+=`<p class="hint">${SITE==='editor'?'저장된 곡 (이 브라우저에만 저장)':'🔒 내 곡'}</p>${lo.map(k=>card('local',k,db)).join('')}`;
+  if(!h){const any=Object.keys(shared).length+Object.keys(db).length;
+    h=`<p class="hint">${SITE==='viewer'?(!sharedLoaded?'곡 목록을 불러오는 중…':any?'조건에 맞는 곡이 없어요.':'등록된 곡이 없어요.'):'저장된 곡이 없어요. 위에 유튜브 링크를 넣어 시작하세요.'}</p>`}
+  $('introList').innerHTML=h;
+}
+function buildFilters(){
+  const mk=(el,label,list,get,set)=>{
+    $(el).innerHTML=`<span class="lab">${label}</span>`+[{id:'',name:'전체'},...list].map(x=>`<button class="fchip" data-v="${x.id}" aria-pressed="${x.id===''}">${esc(x.name)}</button>`).join('');
+    $(el).onclick=e=>{const b=e.target.closest('.fchip');if(!b)return;set(b.dataset.v);$(el).querySelectorAll('.fchip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));renderIntroList()}};
+  mk('fBand','밴드',BANDS,()=>fBand,v=>fBand=v);
+  mk('fDiff','콜 난이도',DIFFS,()=>fDiff,v=>fDiff=v);
+  $('fq').addEventListener('input',e=>{fQ=e.target.value.trim();renderIntroList()});
+}
 function refreshLib(){
   const sh=Object.keys(shared),lo=Object.keys(db);
   const opt=(src,k,o)=>`<option value="${src}:${esc(k)}">${esc(o[k].title||k)}</option>`;
   $('lib').innerHTML='<option value="">저장된 곡</option>'+(sh.length?`<optgroup label="${SITE==='viewer'?'곡 목록':'공유된 곡'}">${sh.map(k=>opt('shared',k,shared)).join('')}</optgroup>`:'')+(lo.length?`<optgroup label="${SITE==='editor'?'저장된 곡':'내 곡'}">${lo.map(k=>opt('local',k,db)).join('')}</optgroup>`:'');
   $('lib').value=(cur&&(cur.src==='shared'||cur.src==='local'))?cur.src+':'+cur.id:'';
-  const btn=(src,k,o)=>`<button data-src="${src}" data-id="${esc(k)}">${esc(o[k].title||k)}</button>`;
-  $('introList').innerHTML=((sh.length?`<p class="hint">${SITE==='viewer'?'곡 목록':'🌐 공유된 곡'}</p>${sh.map(k=>btn('shared',k,shared)).join('')}`:'')+(lo.length?`<p class="hint">${SITE==='editor'?'저장된 곡 (이 브라우저에만 저장)':'🔒 내 곡'}</p>${lo.map(k=>btn('local',k,db)).join('')}`:''))||`<p class="hint">${SITE==='viewer'?(sharedLoaded?'등록된 곡이 없어요.':'곡 목록을 불러오는 중…'):'저장된 곡이 없어요. 위에 유튜브 링크를 넣어 시작하세요.'}</p>`;
+  renderIntroList();
 }
 $('introList').onclick=e=>{const b=e.target.closest('button');if(b)openSong(b.dataset.id,b.dataset.src)};
 function updatePP(st){$('pp').textContent=st===1?'⏸ 일시정지':'▶ 재생'}
@@ -654,11 +744,22 @@ function applyVO(){
 }
 mqVO.addEventListener?mqVO.addEventListener('change',applyVO):mqVO.addListener(applyVO);
 applyVO();
-if(SITE==='viewer')$('introT').textContent='어떤 곡을 볼까요?';
+$('introT').textContent=SITE==='viewer'?'뱅드림 콜 가이드':'뱅드림 콜 가이드 · 에디터';
+if(SITE==='viewer'){$('change').textContent='곡 목록';$('change2').textContent='곡 목록'}
+$('brand').textContent=SITE==='viewer'?'뱅드림 콜 가이드':'콜 가이드 에디터';
+$('verTxt').textContent='v'+VERSION;
+$('bandSel').innerHTML='<option value="">밴드 없음</option>'+BANDS.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+$('diffSel').innerHTML='<option value="">콜 난이도 미정</option>'+DIFFS.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+$('bandSel').onchange=()=>{if(cur){cur.band=$('bandSel').value||undefined;showTitle()}};
+$('diffSel').onchange=()=>{if(cur){cur.diff=$('diffSel').value||undefined;showTitle()}};
+document.querySelectorAll('.patchOpen').forEach(b=>b.onclick=()=>openPatch(true));
+$('patchOk').onclick=closePatch;
+if(SITE==='viewer')buildFilters();
 let savedMode='normal';if(SITE==='editor'){try{savedMode=localStorage.getItem('lyricsync:mode')==='call'?'call':'normal'}catch(e){}}
 loadDb();renderChars();refreshLib();render();setMode(savedMode);if(SITE==='viewer')loadShared();
+if(SITE==='viewer'&&lsGet(HK)!=='1'&&lsGet(SK)!==VERSION)openPatch(false);
 if(SITE==='editor'&&!Object.keys(db).length)$('impBox').open=true;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)hideIntro()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('patch').classList.contains('hide'))closePatch();else if(cur)hideIntro()}});
 </script>
 </body>
 </html>
