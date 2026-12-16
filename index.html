@@ -157,6 +157,13 @@ body.call section.edit>*:not(#callBox){display:none!important}
 .cb.co{border-style:dashed;border-color:var(--call);background:#fffaf4}
 body.viewer .tabs,body.viewer #charBox,body.viewer #fileRow,body.viewer section.edit,body.viewer #linkRow,body.viewer #introHint{display:none!important}
 body.viewer #impBox{display:none}
+.uns{position:relative;display:inline-flex;vertical-align:.1em;margin-left:.4em;padding:0;border:0;background:transparent;color:#d98e00;cursor:help;font-size:.5em;line-height:1}
+.uns svg{width:1.5em;height:1.5em}
+.uns::after{content:attr(data-tip);position:absolute;bottom:135%;left:50%;transform:translateX(-50%);width:max-content;max-width:70vw;padding:6px 10px;border-radius:8px;background:#222;color:#fff;font-size:.85rem;font-weight:500;line-height:1.3;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20}
+.uns.open::after,.uns:focus-visible::after{opacity:1}
+@media(hover:hover) and (pointer:fine){.uns:hover::after{opacity:1}}
+.ob.on{background:#fff3d6;border-color:#d98e00;color:#8a5a00}
+.unl{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -223,8 +230,8 @@ body.viewer #impBox{display:none}
     <p class="hint">가사는 아래 목록의 글상자에서 바로 고칠 수 있고, 시간·캐릭터 지정은 그대로 유지돼요. 원문·발음·번역은 줄바꿈으로 붙여 쓰면 한 묶음으로 나오고, 한 줄 안에서 부르는 사람이 바뀌는 곳에는 | 를 넣으면 파트별로 색을 고를 수 있어요(세 줄 모두 같은 개수로). 빈 줄이 묶음의 끝이에요. 재생하다가 묶음이 시작될 때 Space. 줄을 클릭하면 그 시간으로 이동하고, ±0.1초로 미세 조정할 수 있어요. 초록 테두리가 다음에 찍을 줄입니다.</p>
     <div id="rows"></div>
     <div id="callBox">
-      <div class="row bar"><button id="callSave" class="primary">저장</button><button class="ob" id="callAddTop">＋ 맨 위에 콜 줄</button><button class="ob" id="callAddEnd">＋ 맨 아래에 콜 줄</button><span class="hint" style="margin:0">콜 모드 편집 · 가사 시간은 일반 모드와 같아요</span></div>
-      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ④ 가사와 상관없는 콜(간주의 “하이 하이 하이” 등)은 블록 아래의 “＋ 아래에 콜 줄 추가”로 넣어요. 콜 모드에서만 보이고 시간도 따로 찍어요. ③ 동작 구간: 아래 글자에서 시작 글자를 누르고, 끝 글자를 눌러 구간을 잡은 뒤 동작(박수·점프·블레이드 등)을 고르세요. 구간을 잡으면 도구(박수·블레이드·수건)와 동작(왼쪽으로·오른쪽으로·흔들기·위로 천천히)을 골라 배치해요. 구간 위에 막대와 아이콘이 표시돼요.</p>
+      <div class="row bar"><button id="callSave" class="primary">저장</button><button class="ob" id="callAddTop">＋ 맨 위에 콜 줄</button><button class="ob" id="callAddEnd">＋ 맨 아래에 콜 줄</button><label class="unl"><input type="checkbox" id="addUn"> ⚠ 확실하지 않음으로 추가</label><span class="hint" style="margin:0">콜 모드 편집 · 가사 시간은 일반 모드와 같아요</span></div>
+      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ⑤ 정보가 확실하지 않으면 블록의 “⚠ 확실하지 않음”을 켜요 (콜 줄을 추가할 때 위쪽 체크로 미리 켤 수도 있어요). 콜 모드 보기에서 ⚠ 아이콘이 붙고, 모바일은 누르면 PC는 마우스를 올리면 안내가 떠요. ④ 가사와 상관없는 콜(간주의 “하이 하이 하이” 등)은 블록 아래의 “＋ 아래에 콜 줄 추가”로 넣어요. 그 블록 뒤에 붙고 시간은 따로 없어요. 앞 블록이 시작되면 같이 켜져서 다음 가사가 나올 때까지 유지돼요. ▲▼로 위치를 옮길 수 있어요. ③ 동작 구간: 아래 글자에서 시작 글자를 누르고, 끝 글자를 눌러 구간을 잡은 뒤 동작(박수·점프·블레이드 등)을 고르세요. 구간을 잡으면 도구(박수·블레이드·수건)와 동작(왼쪽으로·오른쪽으로·흔들기·위로 천천히)을 골라 배치해요. 구간 위에 막대와 아이콘이 표시돼요.</p>
       <div id="callRows"></div>
     </div>
   </section>
@@ -257,6 +264,7 @@ const MOTIONS=[
  {id:'rise',name:'위로 천천히',svg:arrow('M12 20V5M6 11l6-6 6 6')}
 ];
 let lastTool='blade',lastMotion='shake';
+const UNS=`<button class="uns" type="button" data-tip="해당 정보는 확실하지 않아요" aria-label="확실하지 않은 정보: 해당 정보는 확실하지 않아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2L22 20.5H2z" fill="#fff3d6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg></button>`;
 function normAct(a){
   if(!a)return null;
   if(TOOLS.some(x=>x.id===a.t)&&MOTIONS.some(x=>x.id===a.m))return{t:a.t,m:a.m};
@@ -267,7 +275,7 @@ const gic=(t,m)=>`<span class="gic">${TOOLS.find(x=>x.id===t).svg}${MOTIONS.find
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 function parseSongs(j){
   const sg=(j&&j.songs)||j||{},songs={};
-  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
+  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],co:l.co===true?true:undefined,un:l.un===true?true:undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m}}).filter(Boolean):[]}))}});
   const ch=((j&&j.chars)||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
   return{songs,chars:ch};
 }
@@ -341,11 +349,17 @@ function showTitle(){$('title').textContent=cur?cur.title:'곡을 불러오세�
 function curSong(){return{title:cur.title,lines:cur.lines}}
 const sameAsShared=()=>cur&&cur.src==='shared'&&shared[cur.id]&&JSON.stringify(cur.lines)===JSON.stringify(shared[cur.id].lines);
 
+function lineTime(i){const L=cur.lines;if(!L[i].co)return L[i].t;for(let k=i-1;k>=0;k--)if(!L[k].co)return L[k].t;return null}
+function anchorText(i){const L=cur.lines;for(let k=i-1;k>=0;k--)if(!L[k].co)return '“'+L[k].text.split('\n')[0].replace(/\|/g,'').slice(0,12)+'”';return '맨 처음'}
 function renderLyrics(){
   const L=cur?cur.lines:[];
   $('empty').style.display=L.length?'none':'grid';
-  $('lyrics').innerHTML=L.map((l,i)=>(!callMode&&l.co)?'':`<div class="ln${callMode?' call':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}">${callMode?blkCall(l):blk(l.text,l)}</div>`).join('');
-  activeIdx=-1;
+  let anc=-1;
+  $('lyrics').innerHTML=L.map((l,i)=>{
+    if(!l.co)anc=i;
+    if(!callMode&&l.co)return '';
+    return `<div class="ln${callMode?' call':''}${callMode&&l.co?' co':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}" data-anc="${anc}">${callMode?blkCall(l):blk(l.text,l)}</div>`}).join('');
+  activeIdx=-2;
 }
 const rawText=()=>(cur?cur.lines:[]).filter(l=>!l.co).map(l=>l.text).join('\n\n');
 function render(){
@@ -382,7 +396,7 @@ function callLine(line,i,l){
     return (g>0)?`<span class="cp gl" style="--gc:${GL[0]}">${inner}</span>`:`<span class="cp">${inner}</span>`;
   }).join('');
 }
-const blkCall=l=>ctText(l).split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${callLine(x,i,l)}</span>`).join('')||'♪';
+const blkCall=l=>ctText(l).split('\n').map((x,i)=>`<span class="${i?'sub':'main'}">${callLine(x,i,l)}${i===0&&l.un?UNS:''}</span>`).join('')||'♪';
 function callDyn(l,i){
   const n=callParts(l),f=nonBlank(ctText(l).split('\n')[0]);let h='';
   for(let k=0;k<n;k++){const g=(l.cf&&l.cf[k])|0;
@@ -400,7 +414,7 @@ function updDyn(i){const el=$('callRows').querySelector(`.cb[data-i="${i}"] .cdy
 function fitCall(){$('callRows').querySelectorAll('.et').forEach(fit)}
 function renderCall(){
   const L=cur?cur.lines:[];
-  $('callRows').innerHTML=L.map((l,i)=>`<div class="cb${l.co?' co':''}" data-i="${i}" data-n="${callParts(l)}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div>${l.co?'<span class="lab">📣 콜 전용 줄 (일반 모드에는 안 보여요)</span>':''}<textarea class="et" data-i="${i}" rows="${Math.max(1,ctText(l).split('\n').length)}" aria-label="콜 모드 가사 (| 로 파트 나누기)">${esc(ctText(l))}</textarea><div class="cdyn">${callDyn(l,i)}</div><div class="cacts">${l.co?`<button class="ob" data-ci="${i}" data-op="now">⏱ 지금 시간 찍기</button><button class="ob" data-ci="${i}" data-op="m">−0.1초</button><button class="ob" data-ci="${i}" data-op="p">+0.1초</button><button class="ob" data-ci="${i}" data-op="clr">시간 ✕</button><button class="ob" data-ci="${i}" data-op="del">🗑 삭제</button>`:''}<button class="ob" data-ci="${i}" data-op="add">＋ 아래에 콜 줄 추가</button></div></div></div>`).join('');
+  $('callRows').innerHTML=L.map((l,i)=>`<div class="cb${l.co?' co':''}" data-i="${i}" data-n="${callParts(l)}">${l.co?'<span class="t">📣</span>':`<span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span>`}<div>${l.co?`<span class="lab">📣 콜 전용 줄 · ${esc(anchorText(i))} 뒤에 표시 (일반 모드에는 안 보여요)</span>`:''}<textarea class="et" data-i="${i}" rows="${Math.max(1,ctText(l).split('\n').length)}" aria-label="콜 모드 가사 (| 로 파트 나누기)">${esc(ctText(l))}</textarea><div class="cdyn">${callDyn(l,i)}</div><div class="cacts">${l.co?`<button class="ob" data-ci="${i}" data-op="up">▲ 위로</button><button class="ob" data-ci="${i}" data-op="down">▼ 아래로</button><button class="ob" data-ci="${i}" data-op="del">🗑 삭제</button>`:''}<button class="ob${l.un?' on':''}" data-ci="${i}" data-op="un">${l.un?'⚠ 확실하지 않음 (켜짐)':'⚠ 확실하지 않음'}</button><button class="ob" data-ci="${i}" data-op="add">＋ 아래에 콜 줄 추가</button></div></div></div>`).join('');
   fitCall();
 }
 function setMode(m){
@@ -411,22 +425,21 @@ function setMode(m){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.mbtn');if(b)setMode(b.dataset.m)});
 $('callSave').onclick=()=>$('save').click();
-function addCo(at){cur.lines.splice(at,0,{t:null,c:[],seg:[],text:'하이 하이 하이 하이',co:true,cf:[1],act:[]});selChar=null;render()}
+function addCo(at){cur.lines.splice(at,0,{t:null,c:[],seg:[],text:'하이 하이 하이 하이',co:true,cf:[1],act:[],un:$('addUn').checked?true:undefined});selChar=null;render()}
 $('callAddTop').onclick=()=>cur&&addCo(0);
 $('callAddEnd').onclick=()=>cur&&addCo(cur.lines.length);
 $('callRows').addEventListener('click',e=>{
   const o=e.target.closest('.ob');
-  if(o){const i=+o.dataset.ci,l=cur.lines[i],op=o.dataset.op;
+  if(o){const i=+o.dataset.ci,op=o.dataset.op;
     if(op==='add'){addCo(i+1);return}
-    if(op==='now'){if(isAd())return setStatus('광고 중에는 시간을 찍을 수 없어요');l.t=Math.max(0,Math.round(nowT()*10)/10)}
-    else if(op==='m'||op==='p'){if(l.t!=null)l.t=Math.max(0,Math.round((l.t+(op==='p'?.1:-.1))*10)/10)}
-    else if(op==='clr')l.t=null;
-    else if(op==='del'){if(!confirm('이 콜 줄을 삭제할까요?'))return;cur.lines.splice(i,1);selChar=null;render();return}
-    renderCall();renderLyrics();return}
+    if(op==='un'){const l=cur.lines[i];if(l.un)delete l.un;else l.un=true;o.classList.toggle('on',!!l.un);o.textContent=l.un?'⚠ 확실하지 않음 (켜짐)':'⚠ 확실하지 않음';renderLyrics();return}
+    if(op==='up'||op==='down'){const k=op==='up'?i-1:i+1;if(k<0||k>=cur.lines.length)return;[cur.lines[i],cur.lines[k]]=[cur.lines[k],cur.lines[i]];selChar=null;render();return}
+    if(op==='del'){if(!confirm('이 콜 줄을 삭제할까요?'))return;cur.lines.splice(i,1);selChar=null;render();return}
+    return}
   const cb=e.target.closest('.cb');
   if(cb&&!e.target.closest('.et,.gd,.chb,.ab,.ob')){
     $('callRows').querySelectorAll('.cb.sel').forEach(x=>x.classList.remove('sel'));cb.classList.add('sel');
-    const t=cur.lines[+cb.dataset.i].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);
+    const t=lineTime(+cb.dataset.i);if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);
     return;
   }
   const g=e.target.closest('.gd');
@@ -482,8 +495,8 @@ $('apply').onclick=()=>{
   if(!cur)return setStatus('먼저 곡을 불러오세요');
   const all=cur.lines,old=all.filter(l=>!l.co),cos=[];let cnt0=0;all.forEach(l=>{if(l.co)cos.push({l,after:cnt0});else cnt0++});
   const key=t=>t.replace(/\s*\|\s*/g,' ').replace(/[ \t]+/g,' ').trim();
-  const pool={};old.forEach(l=>{(pool[key(l.text)]=pool[key(l.text)]||[]).push({t:l.t,c:l.c||[],seg:l.seg||[],ct:l.ct,cf:l.cf||[],act:l.act||[]})});
-  const nn2=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],ct:o?o.ct:undefined,cf:o?o.cf:[],act:o?o.act:[],text}});
+  const pool={};old.forEach(l=>{(pool[key(l.text)]=pool[key(l.text)]||[]).push({t:l.t,c:l.c||[],seg:l.seg||[],ct:l.ct,cf:l.cf||[],act:l.act||[],un:l.un})});
+  const nn2=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],ct:o?o.ct:undefined,cf:o?o.cf:[],act:o?o.act:[],un:o?o.un:undefined,text}});
   const out=[];let ci=0;for(let q=0;q<=nn2.length;q++){while(ci<cos.length&&Math.min(cos[ci].after,nn2.length)===q){out.push(cos[ci].l);ci++}if(q<nn2.length)out.push(nn2[q])}
   cur.lines=out;
   sel=-1;render();
@@ -510,7 +523,12 @@ $('rows').onclick=e=>{if(e.target.closest('.et'))return;
   const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const id=ch.dataset.id,k=arr.indexOf(id);if(k>=0)arr.splice(k,1);else{if(id==='__all')arr.length=0;else{const a=arr.indexOf('__all');if(a>=0)arr.splice(a,1)}arr.push(id)}renderLyrics();renderRows();return}
   const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
   const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
-$('lyrics').onclick=e=>{const r=e.target.closest('.ln');if(!r||!ready)return;const t=cur.lines[+r.dataset.i].t;if(t!=null)player.seekTo(t,true)};
+let unsT=0;
+$('lyrics').onclick=e=>{
+  const u=e.target.closest('.uns');
+  document.querySelectorAll('.uns.open').forEach(x=>{if(x!==u)x.classList.remove('open')});
+  if(u){u.classList.toggle('open');clearTimeout(unsT);unsT=setTimeout(()=>u.classList.remove('open'),3500);return}
+  const r=e.target.closest('.ln');if(!r||!ready)return;const t=lineTime(+r.dataset.i);if(t!=null)player.seekTo(t,true)};
 document.addEventListener('keydown',e=>{
   if(!document.body.classList.contains('editing')||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();stamp()}
@@ -603,7 +621,7 @@ $('file').onchange=async e=>{await importFile(e.target.files[0]);e.target.value=
 try{$('impUrl').value=localStorage.getItem('lyricsync:srcurl')||''}catch(e){}
 if(!$('impUrl').value)$('impUrl').value='https://p-stay.github.io/html-bandori-lyrics/';
 
-function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-1;else{fitAll();fitCall()}}
+function tab(edit){document.body.classList.toggle('editing',edit);$('tabEdit').setAttribute('aria-pressed',edit);$('tabView').setAttribute('aria-pressed',!edit);if(!edit)activeIdx=-2;else{fitAll();fitCall()}}
 $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
 
 // 직접 스크롤하면 잠시 자동 따라가기를 멈춤
@@ -615,10 +633,10 @@ setInterval(()=>{
   if(isAd()){if(!adShown){adShown=true;setStatus('광고 재생 중 — 광고가 끝나면 가사가 이어져요')}return}
   if(adShown){adShown=false;setStatus('')}
   const t=nowT()+0.15;let idx=-1;
-  cur.lines.forEach((l,i)=>{if(l.t!=null&&l.t<=t&&(callMode||!l.co))idx=i});
+  cur.lines.forEach((l,i)=>{if(l.t!=null&&l.t<=t&&!l.co)idx=i});
   if(idx===activeIdx)return;activeIdx=idx;
   const els=$('lyrics').children;
-  [...els].forEach(el=>{const q=+el.dataset.i;el.classList.toggle('on',q===idx);el.classList.toggle('past',q<idx)});
+  [...els].forEach(el=>{const q=+el.dataset.anc;el.classList.toggle('on',q===idx);el.classList.toggle('past',q<idx)});
   if(Date.now()<userScrollUntil)return;
   const box=$('viewSec').clientHeight;const el=$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
   const y=el.offsetTop+el.offsetHeight/2-box*0.38;
