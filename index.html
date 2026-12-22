@@ -101,7 +101,7 @@ body.vo #vobar button{padding:9px 14px;font-size:.9rem}
 .modebar{display:none}
 body.vo .modebar{display:block;position:sticky;top:0;height:0;z-index:5}
 body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.ln.call{color:#111}
+.ln.call{color:#111}`r`n.ln.call .main{display:block;font-size:.68em;line-height:1.25;font-weight:500;color:var(--dim);opacity:.9}`r`n.ln.call .calltext{display:block;font-size:1em;line-height:1.3}`r`n.ln.call.co .main{display:none}`r`n.ln.call.co{font-size:clamp(1.1rem,2.5vw,1.8rem)}
 .ln.hasact{padding-top:2.1em}
 .cp{white-space:pre-wrap}
 .cp.gl{color:var(--gc);font-weight:800;text-shadow:0 0 6px color-mix(in srgb,var(--gc) 40%,transparent)}
@@ -538,7 +538,7 @@ function renderLyrics(){
   $('lyrics').innerHTML=L.map((l,i)=>{
     if(!l.co)anc=i;
     if(!callMode&&l.co)return '';
-    return `<div class="ln${callMode?' call':''}${callMode&&l.co?' co':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}" data-anc="${anc}">${callMode?blkCall(l):blk(l.text,l)}</div>`}).join('');
+    return `<div class="ln${callMode?' call':''}${callMode&&l.co?' co':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}" data-anc="${anc}">${callMode?`<span class="calltext">${blkCall(l)}</span>${l.co?``:`<span class="main">${blk(l.text,l)}</span>`}`:blk(l.text,l)}</div>`}).join('');
   if(SITE==='viewer'&&L.length)$('lyrics').insertAdjacentHTML('beforeend','<div class="credit">비영리 팬 제작 · 곡과 가사의 저작권은 각 권리자에게 있어요<br><button class="noticeOpen">이용 안내</button></div>');
   activeIdx=-2;
 }
