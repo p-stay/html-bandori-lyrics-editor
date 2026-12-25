@@ -96,6 +96,8 @@ body.vo #change2{grid-area:c;align-self:end;justify-self:start;padding:5px 12px;
 body.vo #vobar{display:flex;gap:6px;flex-wrap:wrap;grid-area:c;align-self:end}
 body.vo #vobar button{padding:9px 14px;font-size:.9rem}
 /* ---- 콜 모드 ---- */
+body.call #lyrics{padding-top:32vh}
+body.call.vo #lyrics{padding-top:26vh}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;border-radius:0;padding:6px 16px;background:transparent}
 .seg button[aria-pressed=true]{background:#111;color:#fff;font-weight:800}
@@ -131,6 +133,11 @@ body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px 
 .ln.on .u:not([data-ws]) .mo-up,.u.wa .mo-up{animation:gmup var(--beat,.5s) ease-in var(--bd,0s) infinite}
 .ln.on .u:not([data-ws]) .mo-bang,.u.wa .mo-bang{animation:gmbang var(--beat,.5s) ease-in var(--bd,0s) infinite}
 .ln.on .u:not([data-ws]) .mo-spin svg:first-child,.u.wa .mo-spin svg:first-child{animation:gmspin var(--beat,.5s) linear var(--bd,0s) infinite}
+.ln.on .u:not([data-ws]) .mo-hop,.u.wa .mo-hop{animation:gmhop var(--beat,.5s) ease-out var(--bd,0s) infinite}
+@keyframes gmhop{0%,100%{transform:none}40%{transform:translateY(-.55em)}}
+.gic.solo svg:last-child{width:1.2em;height:1.2em;color:inherit}
+.ln.on .u:not([data-ws]) .mo-tap,.u.wa .mo-tap{animation:gmtap var(--beat,.5s) ease-out var(--bd,0s) infinite}
+@keyframes gmtap{0%{transform:scale(1.4)}40%,100%{transform:none}}
 @keyframes gmhit{0%{transform:translateY(.25em) scale(.85)}25%{transform:translateY(-.3em) scale(1.45)}100%{transform:none}}
 @keyframes gmwiper{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}
 @keyframes gmup{0%{transform:translateY(.4em);opacity:.4}100%{transform:translateY(-.4em);opacity:1}}
@@ -357,7 +364,8 @@ const TOOLS=[
  {id:'blade',name:'블레이드',svg:mk('<rect x="10.2" y="11" width="3.6" height="11.5" rx="1.8" fill="currentColor"/><rect x="8.8" y="1.5" width="6.4" height="11" rx="3.2" style="fill:var(--call)"/><path d="M5.5 5l-2.2-1.1M18.5 5l2.2-1.1M5.5 9.5l-2.2 1M18.5 9.5l2.2 1" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke:var(--call)"/>')},
  {id:'towel',name:'수건',svg:mk('<path d="M2.5 6c3-2.2 6 2.2 9.5 0s6.5 2.2 9.5 0v10c-3 2.2-6-2.2-9.5 0s-6.5 2.2-9.5 0z" fill="currentColor"/><path d="M6 8.5v8M10 9v8M14 9v8M18 8.5v8" stroke="#fff" stroke-width=".9" opacity=".55"/>')},
  {id:'hand',name:'손',svg:mk('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8.5 13V5.5M11.7 12V3.5M14.9 12V4.5M18 13V7M5.5 15.5L3.8 11.5"/></g><path d="M7.2 11h12.1v4.5c0 4-2.600 6.500-6 6.500s-5-2-7.500-6.500l1.400-1z" fill="currentColor"/>')},
- {id:'head',name:'머리',svg:mk('<circle cx="12" cy="12" r="9.500" fill="currentColor"/><path d="M8 10h.1M16 10h.1" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M8.500 15.500h7" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>')}
+ {id:'head',name:'머리',svg:mk('<circle cx="12" cy="12" r="9.500" fill="currentColor"/><path d="M8 10h.1M16 10h.1" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M8.500 15.500h7" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>')},
+ {id:'jump',name:'점프',svg:mk('<circle cx="12" cy="4" r="2.6" fill="currentColor"/><path d="M5 4.5l4 5h6l4-5M12 9.500v5M12 14.500l-4 2.500 1 3M12 14.500l4 2.500-1 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 23h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>')}
 ];
 const MOTIONS=[
  {id:'left',name:'왼쪽으로',svg:arrow('M20 12H5M11 6l-6 6 6 6')},
@@ -368,6 +376,8 @@ const MOTIONS=[
  {id:'wiper',name:'와이퍼',svg:arrow('M4 13c2-9 14-9 16 0M2 9l2 4 4-1M22 9l-2 4-4-1')},
  {id:'up',name:'아래에서 위로',svg:arrow('M5 21h14M12 17V4M7 9l5-5 5 5')},
  {id:'spin',name:'돌리기',svg:arrow('M20 12a8 8 0 1 1-3-6.200M17 1.500v4.500h-4.500')},
+ {id:'tap',name:'짝',svg:''},
+ {id:'hop',name:'뛰기',svg:arrow('M12 16V4M7 9l5-5 5 5M5 20h14')},
  {id:'bang',name:'헤드뱅잉',svg:arrow('M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5')}
 ];
 const BANDS=[{id:'millsage',name:'millsage'},{id:'ikka',name:'일가 Dumb Rock!'}];
@@ -392,12 +402,12 @@ const UNS=`<button class="uns" type="button" data-tip="해당 정보는 확실�
 function normAct(a){
   if(!a)return null;
   const x=typeof a.x==='string'?a.x.trim():'';
-  if(TOOLS.some(q=>q.id===a.t)&&MOTIONS.some(q=>q.id===a.m))return{t:a.t,m:a.m,x};
+  if(TOOLS.some(q=>q.id===a.t)&&MOTIONS.some(q=>q.id===a.m))return{t:a.t,m:a.t==='clap'?'tap':a.m,x};
   const L={clap:['clap','shake'],swing:['blade','shake'],updown:['blade','rise'],jump:['clap','rise'],spin:['towel','shake'],wave:['towel','shake'],shout:['clap','shake']}[a.a];
-  if(L)return{t:L[0],m:L[1],x};
+  if(L)return{t:L[0],m:L[0]==='clap'?'tap':L[1],x};
   return x?{t:'',m:'',x}:null;
 }
-const gic=(t,m)=>`<span class="gic">${TOOLS.find(x=>x.id===t).svg}${MOTIONS.find(x=>x.id===m).svg}</span>`;
+const gic=(t,m)=>`<span class="gic${t==='clap'?' solo':''}">${TOOLS.find(x=>x.id===t).svg}${MOTIONS.find(x=>x.id===m).svg}</span>`;
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 function parseSongs(j){
   const sg=(j&&j.songs)||j||{},songs={};
@@ -665,7 +675,7 @@ function callDyn(l,i){
   h+=`<div class="pv">${plain.map((ch,x)=>{const r=rangeAt(l,x),inSel=mine&&x>=mine.s&&x<=se;
     return `<button class="chb${inSel?' sel':''}${r?' has':''}" data-i="${i}" data-x="${x}" aria-label="${esc(ch)} 글자 선택">${r&&x===r.s?`<span class="ico">${r.x?`<span class="cl">${esc(r.x)}</span>`:gic(r.t,r.m)}</span>`:''}${ch===' '?'&nbsp;':esc(ch)}</button>`}).join('')}</div>`;
   if(mine&&mine.e==null)h+=`<p class="hint" style="margin:6px 0 0">시작 글자를 골랐어요. 끝 글자를 눌러주세요 (한 글자만이면 같은 글자를 한 번 더).</p>`;
-  if(mine&&mine.e!=null)h+=`<div class="pal"><span class="lab">“${esc(plain.slice(mine.s,mine.e+1).join('').slice(0,10))}” 구간의 콜 문구</span><input class="cx" type="text" data-i="${i}" value="${esc(mine.x||'')}" placeholder="예: 후후, 하이하이" aria-label="콜 문구"></div><div class="pal"><span class="lab">도구</span><button class="ab${mine.t?'':' on'}" data-i="${i}" data-tool="">없음</button>${TOOLS.map(q=>`<button class="ab${mine.t===q.id?' on':''}" data-i="${i}" data-tool="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>${mine.t?`<div class="pal"><span class="lab">동작</span>${MOTIONS.filter(q=>(q.id==='bang')===(mine.t==='head')).map(q=>`<button class="ab${mine.m===q.id?' on':''}" data-i="${i}" data-motion="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>`:''}<div class="pal"><button class="ab apply" data-i="${i}" data-place="1">배치하기</button></div>`;
+  if(mine&&mine.e!=null)h+=`<div class="pal"><span class="lab">“${esc(plain.slice(mine.s,mine.e+1).join('').slice(0,10))}” 구간의 콜 문구</span><input class="cx" type="text" data-i="${i}" value="${esc(mine.x||'')}" placeholder="예: 후후, 하이하이" aria-label="콜 문구"></div><div class="pal"><span class="lab">도구</span><button class="ab${mine.t?'':' on'}" data-i="${i}" data-tool="">없음</button>${TOOLS.map(q=>`<button class="ab${mine.t===q.id?' on':''}" data-i="${i}" data-tool="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>${mine.t&&mine.t!=='clap'?`<div class="pal"><span class="lab">동작</span>${MOTIONS.filter(q=>mine.t==='head'?q.id==='bang':mine.t==='jump'?q.id==='hop':!['bang','hop','tap'].includes(q.id)).map(q=>`<button class="ab${mine.m===q.id?' on':''}" data-i="${i}" data-motion="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>`:''}<div class="pal"><button class="ab apply" data-i="${i}" data-place="1">배치하기</button></div>`;
   if(acts.length)h+=`<p class="lab" style="margin:8px 0 0">배치된 콜</p>${acts.map((z,idx)=>{const s=z.s??z.k,e=z.e??s,n=normAct(z);if(!n)return '';const b=esc(plain.slice(s,e+1).join('').slice(0,8));return `<div class="pal"><span class="lab">“${b}”</span>${n.t?gic(n.t,n.m):''}<input class="cxe" type="text" data-i="${i}" data-idx="${idx}" value="${esc(n.x)}" placeholder="${n.t?'비우면 아이콘만 표시':'콜 문구'}" aria-label="${b} 콜 문구"><button class="ab" data-i="${i}" data-rm="${idx}" aria-label="콜 삭제">✕</button>${winBtns(l,i,'act',idx)}</div>`}).join('')}`;
   return h;
 }
@@ -737,7 +747,7 @@ $('callRows').addEventListener('click',e=>{
     if(prev!=null&&prev!==i)updDyn(prev);updDyn(i);return}
   const a=e.target.closest('.ab');
   if(a&&a.dataset.rm!=null){const i=+a.dataset.i,l=cur.lines[i];armedWin=null;l.act=(l.act||[]).filter((z,idx)=>idx!==+a.dataset.rm);updDyn(i);renderLyrics();return}
-  if(a&&selChar&&a.dataset.tool!=null){selChar.t=lastTool=a.dataset.tool;if(selChar.t==='head')selChar.m=lastMotion='bang';else if(selChar.m==='bang')selChar.m=lastMotion='shake';updDyn(+a.dataset.i);return}
+  if(a&&selChar&&a.dataset.tool!=null){selChar.t=lastTool=a.dataset.tool;const own={head:'bang',jump:'hop',clap:'tap'}[selChar.t];if(own)selChar.m=lastMotion=own;else if(['bang','hop','tap'].includes(selChar.m))selChar.m=lastMotion='shake';updDyn(+a.dataset.i);return}
   if(a&&selChar&&a.dataset.motion){selChar.m=lastMotion=a.dataset.motion;updDyn(+a.dataset.i);return}
   if(a&&selChar&&selChar.e!=null&&a.dataset.place){const i=+a.dataset.i,l=cur.lines[i],s0=selChar.s,en=selChar.e;
     const tx=(selChar.x||'').trim();
@@ -995,7 +1005,7 @@ setInterval(()=>{
   {const sA=tempoAt(nowT());[...els].forEach(el=>{if(!el.classList.contains('on'))return;if(sA){const bar=60/sA.bpm*sA.n;el.style.setProperty('--bd',(-((nowT()-sA.t)%bar))+'s')}else el.style.removeProperty('--bd')})}
   if(Date.now()<userScrollUntil)return;
   const box=$('viewSec').clientHeight;const el=$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
-  const y=el.offsetTop-box*(callMode?0.14:0.2);
+  const y=el.offsetTop-box*(callMode?0.35:0.2);
   $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
 
