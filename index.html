@@ -237,6 +237,10 @@ body.viewer .sc{flex-direction:row;align-items:center;gap:12px;padding:8px}
 .gh{margin:14px 0 0;font-size:1.05rem}
 .gh small{color:var(--dim);font-weight:400}
 /* 콜 설명 팝업 */
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.gl-grid div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;font-size:.8rem;text-align:center}
+.gl-grid svg{width:26px;height:26px}
+#guideIcons h3{margin:4px 0 6px}
 .gl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .gl-list li{display:flex;gap:10px;align-items:center}
 .sw{width:18px;height:18px;border-radius:5px;flex:none;text-align:center;line-height:18px}
@@ -321,6 +325,7 @@ body.vo.editing #infoBox{display:none}
       <li><i class="sw" style="background:var(--call)"></i><span><b>주황색</b> · 행동 (박수, 점프 등)</span></li>
       <li><i class="sw">⚠</i><span>확실하지 않은 정보</span></li>
     </ul>
+    <div id="guideIcons"></div>
     <div class="row"><button class="primary" id="guideOk">확인</button></div>
   </div>
 </div>
@@ -1179,6 +1184,7 @@ const openGuide=()=>{$('guide').classList.remove('hide');$('guideOk').focus()};
 const closeGuide=()=>{lsSet(GK,'1');$('guide').classList.add('hide')};
 document.querySelectorAll('.guideOpen').forEach(x=>x.onclick=openGuide);
 $('guideOk').onclick=closeGuide;
+$('guideIcons').innerHTML=[['도구',TOOLS],['동작',MOTIONS.filter(x=>x.svg&&x.id!=='hop')]].map(([t,list])=>`<h3>${t}</h3><div class="gl-grid">${list.map(x=>`<div>${x.svg}<span>${esc(x.name)}</span></div>`).join('')}</div>`).join('');
 document.querySelectorAll('.patchOpen').forEach(b=>b.onclick=()=>openPatch(true));
 $('patchOk').onclick=closePatch;
 $('noticeOk').onclick=()=>$('notice').classList.add('hide');
