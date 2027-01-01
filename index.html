@@ -248,6 +248,8 @@ body:not(.call) #legendBox,body.vo.editing #legendBox{display:none}
 .sw{width:14px;height:14px;border-radius:4px}
 body.vo #legendBox{grid-column:1/-1}
 body.vo #legend{max-height:40vh;overflow:auto}
+/* 휴대폰: 박자 표시줄은 가사를 가리지 않게 화면 아래에 */
+body.vo .tbin{position:fixed;left:50%;transform:translateX(-50%);top:auto;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:center;max-width:calc(100% - 16px)}
 /* 노래 정보 · 패치노트 */
 #infoEdit input{flex:1 1 45%;min-width:0}
 #infoBox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:.85rem}
@@ -657,9 +659,10 @@ function beatLoop(){
   if(!cur||!ready||adShown||document.body.classList.contains('editing')){bar.classList.remove('show');lastBeatKey='';return}
   const t=nowT();
   document.querySelectorAll('#lyrics [data-ws]').forEach(el=>{const s=+el.dataset.ws,e=+el.dataset.we,a=t>=s&&t<=e;el.classList.toggle('wa',a);el.classList.toggle('soon',t<s&&s-t<=1.5);if(a)el.style.setProperty('--p',((t-s)/(e-s)*100).toFixed(1)+'%')});
-  const sec=tempoAt(t);
+  // 박자 구슬도 박자음과 같은 보정값을 적용
+  const vt=(player.getPlayerState()===1?smoothT().t:t)-metroAdj/1000,sec=tempoAt(vt);
   if(!sec){bar.classList.remove('show');lastBeatKey='';return}
-  const beat=60/sec.bpm,pos=(((Math.floor((t-sec.t)/beat))%sec.n)+sec.n)%sec.n;
+  const beat=60/sec.bpm,pos=(((Math.floor((vt-sec.t)/beat))%sec.n)+sec.n)%sec.n;
   const key=sec.bpm+'/'+sec.n+'/'+sec.d+':'+pos;
   if(key===lastBeatKey)return;lastBeatKey=key;
   bar.classList.add('show');
@@ -1121,7 +1124,7 @@ setInterval(()=>{
   if(idx===activeIdx)return;activeIdx=idx;
   const els=$('lyrics').children;
   [...els].forEach(el=>{const q=+el.dataset.anc;el.classList.toggle('on',q===idx||(idx<0&&el.dataset.lead==='1'));el.classList.toggle('past',q<idx)});
-  {const sA=tempoAt(nowT());[...els].forEach(el=>{if(!el.classList.contains('on'))return;if(sA){const bar=60/sA.bpm*sA.n*8;el.style.setProperty('--bd',(-(((nowT()-sA.t)%bar+bar)%bar))+'s')}else el.style.removeProperty('--bd')})}
+  {const sA=tempoAt(nowT());[...els].forEach(el=>{if(!el.classList.contains('on'))return;if(sA){const bar=60/sA.bpm*sA.n*8;el.style.setProperty('--bd',(-(((nowT()-metroAdj/1000-sA.t)%bar+bar)%bar))+'s')}else el.style.removeProperty('--bd')})}
   if(Date.now()<userScrollUntil)return;
   const box=$('viewSec').clientHeight;const el=$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
   const y=el.offsetTop-box*(callMode?0.35:0.2);
