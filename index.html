@@ -236,20 +236,30 @@ body.viewer .sc{flex-direction:row;align-items:center;gap:12px;padding:8px}
 .sc.now{border:2px solid var(--hi)}
 .gh{margin:14px 0 0;font-size:1.05rem}
 .gh small{color:var(--dim);font-weight:400}
-/* 콜 아이콘 설명 */
-body:not(.call) #legendBox,body.vo.editing #legendBox{display:none}
-#legendBox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:.85rem}
-#legendBox summary{cursor:pointer;font-weight:700}
-#legend h4{margin:10px 0 4px;color:var(--dim)}
-#legend ul{list-style:none;margin:0;padding:0}
-#legend li{display:grid;grid-template-columns:24px 7.5em 1fr;gap:8px;align-items:center;padding:3px 0}
-.lic{display:flex;justify-content:center}
-.lic svg{width:20px;height:20px}
-.sw{width:14px;height:14px;border-radius:4px}
-body.vo #legendBox{grid-column:1/-1}
-body.vo #legend{max-height:40vh;overflow:auto}
+/* 콜 설명 팝업 */
+.gl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gl-list li{display:flex;gap:10px;align-items:center}
+.sw{width:18px;height:18px;border-radius:5px;flex:none;text-align:center;line-height:18px}
+body.vo .modebar .guideOpen{position:absolute;right:130px;top:10px;box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:99px;white-space:nowrap}
 /* 휴대폰: 박자 표시줄은 가사를 가리지 않게 화면 아래에 */
 body.vo .tbin{position:fixed;left:50%;transform:translateX(-50%);top:auto;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:center;max-width:calc(100% - 16px)}
+/* 휴대폰 가독성 */
+body.vo .modebar{height:auto;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+body.vo .modebar .seg,body.vo .modebar .guideOpen{position:static;box-shadow:none}
+body.vo .modebar .guideOpen{margin-right:auto;font-size:.85rem;padding:6px 12px}
+body.vo #lyrics{padding-left:12px;padding-right:12px;padding-top:16px}
+body.vo.call #lyrics{padding-top:22vh}
+body.vo .ln{width:auto;font-size:1.3rem;line-height:1.5;padding:10px 10px;margin:2px 0;border-left:4px solid transparent;border-radius:8px;color:var(--c,var(--text));opacity:.72;transform:none}
+body.vo .ln.g{color:transparent}
+body.vo .ln.past{opacity:.45}
+body.vo .ln.on{opacity:1;transform:none;border-left-color:var(--hi)}
+body.vo .ln.on:not(.g){background-color:var(--panel)}
+body.vo .p{color:var(--c,var(--text))}
+body.vo .ln .main{text-wrap:pretty;line-break:strict}
+body.vo .ln .sub{font-size:.75em;line-height:1.55;font-weight:500;opacity:1;margin-top:3px;word-break:keep-all;overflow-wrap:anywhere}
+body.vo .ln.call{font-size:1.25rem;line-height:1.6;color:var(--text)}
+body.vo .ln:not(.co) .main .cp.gl{font-size:1.08em}
+body.vo .ln .main .cof .cp.gl,body.vo .cof .cp{font-size:1em}
 /* 노래 정보 · 패치노트 */
 #infoEdit input{flex:1 1 45%;min-width:0}
 #infoBox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:.85rem}
@@ -292,6 +302,7 @@ body.vo.editing #infoBox{display:none}
   <select id="lib" aria-label="저장된 곡"><option value="">저장된 곡</option></select>
   <button class="patchOpen" id="patchHdr">패치노트</button>
   <button class="noticeOpen" id="noticeHdr">이용 안내</button>
+  <button class="guideOpen">❓ 콜 설명</button>
   <div class="seg" id="modeSeg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div>
 </header>
 <div id="notice" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="noticeT">
@@ -300,6 +311,17 @@ body.vo.editing #infoBox{display:none}
     <ul id="noticeBody"></ul>
     <p class="hint" lang="ja" style="margin:0">本サイトは非営利のファンメイドのコールガイドです。楽曲・歌詞の著作権は各権利者に帰属します。権利者様からの削除・修正のご依頼には、確認のうえ速やかに対応いたします。</p>
     <div class="row"><button class="primary" id="noticeOk">닫기</button></div>
+  </div>
+</div>
+<div id="guide" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="guideT">
+  <div class="mcard">
+    <h2 id="guideT" style="margin:0">콜 설명</h2>
+    <ul class="gl-list">
+      <li><i class="sw" style="background:#0288d1"></i><span><b>파란색</b> · 따라 부르기</span></li>
+      <li><i class="sw" style="background:var(--call)"></i><span><b>주황색</b> · 행동 (박수, 점프 등)</span></li>
+      <li><i class="sw">⚠</i><span>확실하지 않은 정보</span></li>
+    </ul>
+    <div class="row"><button class="primary" id="guideOk">확인</button></div>
   </div>
 </div>
 <div id="patch" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="patchT">
@@ -343,7 +365,6 @@ body.vo.editing #infoBox{display:none}
       <input data-info="composer" placeholder="작곡" aria-label="작곡"><input data-info="lyricist" placeholder="작사" aria-label="작사"><input data-info="arranger" placeholder="편곡" aria-label="편곡">
     </div>
     <details id="infoBox" hidden><summary>🎵 노래 정보</summary><dl id="infoList"></dl><p class="hint" id="infoCopy"></p></details>
-    <details id="legendBox"><summary>📣 콜 아이콘 설명</summary><div id="legend"></div></details>
     <div id="vobar" class="only-vo"><button id="pp" class="primary" aria-label="재생">▶</button><button id="change2">곡 바꾸기</button></div>
     <div class="tabs">
       <button id="tabView" aria-pressed="true">가사 보기</button>
@@ -364,7 +385,7 @@ body.vo.editing #infoBox{display:none}
   </aside>
 
   <section class="view" id="viewSec">
-    <div class="modebar"><div class="seg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div></div>
+    <div class="modebar"><button class="guideOpen">❓ 콜 설명</button><div class="seg"><button class="mbtn" data-m="normal" aria-pressed="true">일반</button><button class="mbtn" data-m="call" aria-pressed="false">콜</button></div></div>
     <div class="tempobar" id="tempobar"><div class="tbin"><span id="tpInfo"></span><span id="tpDots"></span><button id="tpSound" type="button" aria-pressed="false">🔇 박자음</button><span id="tpAdj" hidden><button type="button" data-d="-20" aria-label="박자음 빠르게">◀ 빠르게</button><span id="tpAdjV"></span><button type="button" data-d="20" aria-label="박자음 늦게">늦게 ▶</button></span></div></div>
     <div class="empty" id="empty">저장된 가사가 없어요.<br>‘편집·싱크’에서 가사를 붙여넣고 타이밍을 찍어주세요.</div>
     <div id="lyrics"></div>
@@ -1152,14 +1173,12 @@ document.querySelectorAll('[data-info]').forEach(el=>el.oninput=()=>{if(!cur)ret
 $('infoBox').addEventListener('toggle',songInfo);
 $('bandSel').onchange=()=>{if(cur){cur.band=$('bandSel').value||undefined;showTitle()}};
 $('diffSel').onchange=()=>{if(cur){cur.diff=$('diffSel').value||undefined;showTitle()}};
-// 콜 아이콘 설명
-{const TD={clap:'박자에 맞춰 손뼉을 쳐요',blade:'블레이드(펜라이트)를 흔들어요',towel:'수건을 써요',hand:'맨손을 움직여요',head:'고개를 흔들어요',jump:'뛰어요'};
-const MD={left:'왼쪽으로 움직여요',right:'오른쪽으로 움직여요',shake:'좌우로 흔들어요',rise:'천천히 위로 올려요',hit:'박에 맞춰 내리쳐요',wiper:'와이퍼처럼 좌우로 크게 저어요',up:'아래에서 위로 올려요',spin:'빙글빙글 돌려요'};
-const li=(ic,name,desc)=>`<li><span class="lic" aria-hidden="true">${ic}</span><b>${name}</b><span>${desc}</span></li>`;
-const sec=(t,h)=>`<h4>${t}</h4><ul>${h}</ul>`;
-$('legend').innerHTML=sec('도구',TOOLS.filter(x=>TD[x.id]).map(x=>li(x.svg,esc(x.name),TD[x.id])).join(''))
- +sec('동작',MOTIONS.filter(x=>MD[x.id]).map(x=>li(x.svg,esc(x.name),MD[x.id])).join(''))
- +sec('색과 표시',li('<i class="sw" style="background:#0288d1"></i>','하늘색','따라 불러요')+li('<i class="sw" style="background:var(--call)"></i>','주황색','동작이나 콜을 해요')+li('⚠','확실하지 않음','정보가 정확하지 않을 수 있어요')+li('♩','2·4·8비트','2박에 한 번 · 1박에 한 번 · 반 박에 한 번')+li('↷','엇박','박 사이에 해요'));}
+// 콜 설명 팝업 (뷰어는 기기에서 처음 접속하면 자동으로 띄움)
+const GK='bdcg:seenGuide';
+const openGuide=()=>{$('guide').classList.remove('hide');$('guideOk').focus()};
+const closeGuide=()=>{lsSet(GK,'1');$('guide').classList.add('hide')};
+document.querySelectorAll('.guideOpen').forEach(x=>x.onclick=openGuide);
+$('guideOk').onclick=closeGuide;
 document.querySelectorAll('.patchOpen').forEach(b=>b.onclick=()=>openPatch(true));
 $('patchOk').onclick=closePatch;
 $('noticeOk').onclick=()=>$('notice').classList.add('hide');
@@ -1168,8 +1187,9 @@ if(SITE==='viewer')buildFilters();
 let savedMode='normal';if(SITE==='editor'){try{savedMode=localStorage.getItem('lyricsync:mode')==='call'?'call':'normal'}catch(e){}}
 loadDb();renderChars();refreshLib();render();setMode(savedMode);if(SITE==='viewer')loadShared();
 if(SITE==='viewer'&&lsGet(HK)!=='1'&&lsGet(SK)!==VERSION&&PATCHNOTES.some(n=>n.v===VERSION))openPatch(false);
+if(SITE==='viewer'&&lsGet(GK)!=='1')openGuide();
 if(SITE==='editor'&&!Object.keys(db).length)$('impBox').open=true;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('notice').classList.contains('hide'))$('notice').classList.add('hide');else if(!$('patch').classList.contains('hide'))closePatch();else if(cur)hideIntro()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('guide').classList.contains('hide'))closeGuide();else if(!$('notice').classList.contains('hide'))$('notice').classList.add('hide');else if(!$('patch').classList.contains('hide'))closePatch();else if(cur)hideIntro()}});
 </script>
 </body>
 </html>
