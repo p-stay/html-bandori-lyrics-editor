@@ -134,6 +134,9 @@ body.vo .modebar .seg{position:absolute;right:10px;top:8px;box-shadow:0 2px 8px 
 .ln.on .u:not([data-ws]) .mo-bang,.u.wa .mo-bang{animation:gmbang calc(var(--beat,.5s)*1*var(--bm,1)) ease-in calc(var(--bd,0s) + var(--beat,.5s)*var(--bm,1)*var(--of,0)*.5) infinite}
 .ln.on .u:not([data-ws]) .mo-spin svg:first-child,.u.wa .mo-spin svg:first-child{animation:gmspin calc(var(--beat,.5s)*1*var(--bm,1)) linear calc(var(--bd,0s) + var(--beat,.5s)*var(--bm,1)*var(--of,0)*.5) infinite}
 .ln.on .u:not([data-ws]) .mo-hop,.u.wa .mo-hop{animation:gmhop calc(var(--beat,.5s)*1*var(--bm,1)) ease-out calc(var(--bd,0s) + var(--beat,.5s)*var(--bm,1)*var(--of,0)*.5) infinite}
+/* 점프 콜은 단발: 한 번만 뛰고 진행 막대 없음 */
+.u .mo-hop{animation-iteration-count:1!important;animation-delay:0s!important;animation-duration:.6s!important}
+.u.wa .uc:has(.mo-hop){background-image:none}
 @keyframes gmhop{0%,100%{transform:none}40%{transform:translateY(-.55em)}}
 .gic.solo svg:last-child{width:1.2em;height:1.2em;color:inherit}
 .ln.on .u:not([data-ws]) .mo-tap,.u.wa .mo-tap{animation:gmtap calc(var(--beat,.5s)*1*var(--bm,1)) ease-out calc(var(--bd,0s) + var(--beat,.5s)*var(--bm,1)*var(--of,0)*.5) infinite}
@@ -223,6 +226,13 @@ body.viewer #intro .card{width:min(680px,100%)}
 .mcard{margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px}
 .mcard h3{margin:10px 0 4px;font-size:1rem}
 .mcard ul{margin:0;padding-left:1.2em;line-height:1.7}
+/* 처음 방문 안내 */
+.wp{display:flex;flex-direction:column;gap:12px;line-height:1.7;word-break:keep-all}
+.wp[hidden],.fb[hidden]{display:none}
+.wp h2{margin:0;font-size:1.2rem;line-height:1.4}
+.wp p{margin:0}
+.wp small{color:var(--dim);text-align:center}
+.fb{color:var(--hi);font-weight:800}
 /* 뷰어 곡 목록 */
 #introClose{align-self:flex-end}
 body.editor #introClose,#introClose[hidden]{display:none}
@@ -322,6 +332,34 @@ body.vo.editing #infoBox{display:none}
 .nudge{display:inline-flex;gap:3px}
 .credit{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--line);font-size:.8rem;color:var(--dim);text-align:center;line-height:1.6}
 .credit button{border:0;background:transparent;text-decoration:underline;color:inherit;padding:0;font-size:inherit}
+/* 튜토리얼 팝업 꾸밈 */
+#welcome,#guide{background:rgba(24,16,48,.62);backdrop-filter:blur(6px)}
+#welcome .mcard,#guide .mcard{border:0;border-radius:22px;box-shadow:0 24px 60px rgba(20,10,50,.35);animation:pop .25s ease-out}
+#welcome .mcard{width:min(390px,100%);padding:0;overflow:hidden;height:max-content}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.wp{gap:0;text-align:center}
+.hero{background:linear-gradient(120deg,#e11d78,#8b3fe0 55%,#3558f0);color:#fff;padding:18px 20px 20px}
+.hero p{opacity:.9;font-size:.9rem}
+.lights{display:flex;justify-content:center;align-items:flex-end;gap:14px;height:46px;margin-bottom:8px}
+.lights i{width:8px;height:38px;border-radius:8px;background:var(--l,#ff8fc4);box-shadow:0 0 14px 3px var(--l,#ff8fc4);transform:rotate(-16deg);transform-origin:50% 100%}
+.lights i:nth-child(2){--l:#ffd45c;transform:rotate(-8deg)}
+.lights i:nth-child(3){--l:#fff;transform:none}
+.lights i:nth-child(4){--l:#72f0c0;transform:rotate(8deg)}
+.lights i:nth-child(5){--l:#7fd4ff;transform:rotate(16deg)}
+.wb{display:flex;flex-direction:column;gap:10px;padding:18px}
+.box{background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;font-size:.92rem}
+.box.warn{background:#fff3e4;color:#7a3a00}
+.mode{display:flex;gap:12px;align-items:center}
+.pill{flex:none;width:52px;text-align:center;border-radius:99px;background:#111;color:#fff;font-weight:800;font-size:.85rem}
+.pill.call{background:linear-gradient(90deg,#e11d78,#8b3fe0)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line)}
+.dots i.on{width:22px;background:#8b3fe0}
+#welcome button.primary,#guideOk{border:0;border-radius:99px;padding:11px;background:linear-gradient(90deg,#e11d78,#8b3fe0);color:#fff;font-weight:800}
+#guide h2{text-align:center}
+#guide .gl-list{background:var(--bg);border-radius:14px;padding:10px 12px}
+#guide .gl-grid div{border:0;background:var(--bg)}
+@media(prefers-reduced-motion:reduce){#welcome .mcard,#guide .mcard{animation:none}}
 </style>
 </head>
 <body>
@@ -340,6 +378,28 @@ body.vo.editing #infoBox{display:none}
     <ul id="noticeBody"></ul>
     <p class="hint" lang="ja" style="margin:0">本サイトは非営利のファンメイドのコールガイドです。楽曲・歌詞の著作権は各権利者に帰属します。権利者様からの削除・修正のご依頼には、確認のうえ速やかに対応いたします。</p>
     <div class="row"><button class="primary" id="noticeOk">닫기</button></div>
+  </div>
+</div>
+<div id="welcome" class="modal hide" role="dialog" aria-modal="true" aria-label="처음 방문 안내">
+  <div class="mcard">
+    <div class="wp">
+      <div class="hero"><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h2>환영해요!</h2><p>뱅드림 콜 가이드</p></div>
+      <div class="wb">
+        <div class="box">팬심으로 만든 <b>비영리·비공식</b> 콜 가이드예요.</div>
+        <div class="box warn">곡과 가사의 저작권은 각 권리자에게 있어요. 문제가 생기면 <b>예고 없이 사이트가 삭제될 수 있어요.</b></div>
+        <div class="dots" aria-label="1 / 3"><i class="on"></i><i></i><i></i></div><button class="primary" id="wNext">다음</button>
+      </div>
+    </div>
+    <div class="wp" hidden>
+      <div class="hero"><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><h2>두 가지 모드</h2><p>보고 싶은 방식으로 골라요</p></div>
+      <div class="wb">
+        <div class="box mode"><span class="pill">일반</span><span>부르는 <b>캐릭터의 색</b>으로 가사가 나와요.</span></div>
+        <div class="box mode"><span class="pill call">콜</span><span><b>라이브에서 쓸</b> 콜과 동작이 함께 나와요.</span></div>
+        <p>틀린 콜이나 불편한 점이 있다면 알려주세요.<br><b>피드백은 언제나 환영해요!</b></p>
+        <a class="fb" target="_blank" rel="noopener" hidden>💬 피드백 보내기</a>
+        <div class="dots" aria-label="2 / 3"><i></i><i class="on"></i><i></i></div><button class="primary" id="wGuide">콜 설명 보기</button>
+      </div>
+    </div>
   </div>
 </div>
 <div id="guide" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="guideT">
@@ -382,7 +442,7 @@ body.vo.editing #infoBox{display:none}
     </details>
     <div id="introList"></div>
     <p class="hint" id="introLegal">비영리 팬 제작 콜 가이드예요. 곡과 가사의 저작권은 각 권리자에게 있어요.</p>
-    <div id="introFoot"><button class="patchOpen">📋 패치노트</button><button class="noticeOpen">ℹ️ 이용 안내</button><span class="hint" id="verTxt" style="margin:0"></span></div>
+    <div id="introFoot"><button class="patchOpen">📋 패치노트</button><button class="noticeOpen">ℹ️ 이용 안내</button><a class="fb" target="_blank" rel="noopener" hidden>💬 피드백</a><span class="hint" id="verTxt" style="margin:0"></span></div>
   </div>
 </div>
 <main>
@@ -447,7 +507,7 @@ body.vo.editing #infoBox{display:none}
     <div id="rows"></div>
     <div id="callBox">
       <div class="row bar"><button id="callSave" class="primary">저장</button><button id="winStamp" class="primary" hidden></button><button class="ob" id="callAddTop">＋ 맨 위에 콜 줄</button><button class="ob" id="callAddEnd">＋ 맨 아래에 콜 줄</button><label class="unl"><input type="checkbox" id="addUn"> ⚠ 확실하지 않음으로 추가</label><span class="hint" style="margin:0">콜 모드 편집 · 가사 시간은 일반 모드와 같아요</span></div>
-      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ⑥ 콜 구간: 빛남 파트나 동작 옆의 “⏱ 구간 찍기”를 누르고, 영상을 재생하며 콜이 시작되는 순간 Space, 끝나는 순간 Space를 눌러요. 구간을 정하면 그 시간에만 콜이 확대되며 빛나고, 정하지 않으면 지금처럼 가사 타이밍을 따라가요. ⑤ 콜 전용 줄의 내용이 확실하지 않으면 그 줄의 “⚠ 확실하지 않음”을 켜요 (콜 줄을 추가할 때 위쪽 체크로 미리 켤 수도 있어요). 콜 모드 보기에서 ⚠ 아이콘이 붙고, 모바일은 누르면 PC는 마우스를 올리면 안내가 떠요. ④ 가사와 상관없는 콜(간주의 “하이 하이 하이” 등)은 블록 아래의 “＋ 아래에 콜 줄 추가”로 넣어요. 그 블록 가사 끝에 후리가나처럼 붙고 시간은 따로 없어요. 앞 블록이 시작되면 같이 켜져서 다음 가사가 나올 때까지 유지돼요. ▲▼로 위치를 옮길 수 있어요. ③ 구간 콜: 아래 글자에서 시작 글자를 누르고 끝 글자를 눌러 구간을 잡은 뒤, 콜 문구(후후·하이하이 등)를 입력하거나 도구·동작을 고르고 “배치하기”를 눌러요. 콜 모드 보기에서 그 가사 바로 위에 크게 표시돼요. 배치한 콜의 문구는 목록의 글상자에서 바로 고칠 수 있어요.</p>
+      <p class="hint">① 글상자에서 | 로 파트를 나눠요 (가사 글자는 일반 모드에서만 수정). ② 파트마다 빛나게(파란색) 할지 정해요 (끔 = 검정). ⑥ 콜 구간: 빛남 파트나 동작 옆의 “⏱ 구간 찍기”를 누르고, 영상을 재생하며 콜이 시작되는 순간 Space, 끝나는 순간 Space를 눌러요. 점프는 시점만 한 번 찍으면 그때 한 번만 뛰어요. 구간을 정하면 그 시간에만 콜이 확대되며 빛나고, 정하지 않으면 지금처럼 가사 타이밍을 따라가요. ⑤ 콜 전용 줄의 내용이 확실하지 않으면 그 줄의 “⚠ 확실하지 않음”을 켜요 (콜 줄을 추가할 때 위쪽 체크로 미리 켤 수도 있어요). 콜 모드 보기에서 ⚠ 아이콘이 붙고, 모바일은 누르면 PC는 마우스를 올리면 안내가 떠요. ④ 가사와 상관없는 콜(간주의 “하이 하이 하이” 등)은 블록 아래의 “＋ 아래에 콜 줄 추가”로 넣어요. 그 블록 가사 끝에 후리가나처럼 붙고 시간은 따로 없어요. 앞 블록이 시작되면 같이 켜져서 다음 가사가 나올 때까지 유지돼요. ▲▼로 위치를 옮길 수 있어요. ③ 구간 콜: 아래 글자에서 시작 글자를 누르고 끝 글자를 눌러 구간을 잡은 뒤, 콜 문구(후후·하이하이 등)를 입력하거나 도구·동작을 고르고 “배치하기”를 눌러요. 콜 모드 보기에서 그 가사 바로 위에 크게 표시돼요. 배치한 콜의 문구는 목록의 글상자에서 바로 고칠 수 있어요.</p>
       <div id="callRows"></div>
     </div>
   </section>
@@ -502,6 +562,7 @@ const UNS=`<button class="uns" type="button" data-tip="해당 정보는 확실�
 function normAct(a){
   if(!a)return null;
   const x=typeof a.x==='string'?a.x.trim():'';
+  if(a.t==='jump')return{t:'jump',m:'hop',x};
   if(TOOLS.some(q=>q.id===a.t)&&MOTIONS.some(q=>q.id===a.m))return{t:a.t,m:a.t==='clap'?'tap':a.m,x,b:[2,8].includes(a.b)?a.b:undefined,o:a.o===true||undefined};
   const L={clap:['clap','shake'],swing:['blade','shake'],updown:['blade','rise'],jump:['clap','rise'],spin:['towel','shake'],wave:['towel','shake'],shout:['clap','shake']}[a.a];
   if(L)return{t:L[0],m:L[0]==='clap'?'tap':L[1],x};
@@ -513,7 +574,7 @@ const gic=(t,m)=>t==='jump'?`<span class="gic jmp"><b>JUMP!</b>${TOOLS.find(x=>x
 const allChars=()=>[...chars,...sharedChars.filter(s=>!chars.some(c=>c.id===s.id))];
 function parseSongs(j){
   const sg=(j&&j.songs)||j||{},songs={};
-  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),band:BANDS.some(b=>b.id===o.band)?o.band:undefined,diff:DIFFS.some(d=>d.id===o.diff)?o.diff:undefined,info:o.info&&typeof o.info==='object'?Object.fromEntries(['composer','lyricist','arranger'].filter(k=>typeof o.info[k]==='string').map(k=>[k,o.info[k].slice(0,200)])):undefined,tempo:Array.isArray(o.tempo)?o.tempo.map(x=>({t:Math.max(0,+x.t||0),bpm:Math.min(300,Math.max(30,+x.bpm||120)),n:Math.min(16,Math.max(1,(x.n|0)||4)),d:[2,4,8,16].includes(x.d|0)?(x.d|0):4})).sort((a,b)=>a.t-b.t):undefined,lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],cw:Array.isArray(l.cw)?l.cw.map(x=>(x&&isFinite(x.s)&&isFinite(x.e)&&+x.e>+x.s)?{s:+x.s,e:+x.e}:null):undefined,co:l.co===true?true:undefined,un:(l.co===true&&l.un===true)?true:undefined,cu:Array.isArray(l.cu)?l.cu.map(v=>v===true):undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m,x:n.x||undefined,b:n.b,o:n.o,w:(a.w&&isFinite(a.w.s)&&isFinite(a.w.e)&&+a.w.e>+a.w.s)?{s:+a.w.s,e:+a.w.e}:undefined}}).filter(Boolean):[]}))}});
+  Object.keys(sg).forEach(k=>{const o=sg[k];if(/^[\w-]{11}$/.test(k)&&o&&Array.isArray(o.lines))songs[k]={title:String(o.title||''),band:BANDS.some(b=>b.id===o.band)?o.band:undefined,diff:DIFFS.some(d=>d.id===o.diff)?o.diff:undefined,info:o.info&&typeof o.info==='object'?Object.fromEntries(['composer','lyricist','arranger'].filter(k=>typeof o.info[k]==='string').map(k=>[k,o.info[k].slice(0,200)])):undefined,tempo:Array.isArray(o.tempo)?o.tempo.map(x=>({t:Math.max(0,+x.t||0),bpm:Math.min(300,Math.max(30,+x.bpm||120)),n:Math.min(16,Math.max(1,(x.n|0)||4)),d:[2,4,8,16].includes(x.d|0)?(x.d|0):4})).sort((a,b)=>a.t-b.t):undefined,lines:o.lines.map(l=>({t:typeof l.t==='number'?l.t:null,c:Array.isArray(l.c)?l.c.map(String):[],seg:Array.isArray(l.seg)?l.seg.map(a=>Array.isArray(a)?a.map(String):[]):[],cw:Array.isArray(l.cw)?l.cw.map(x=>(x&&isFinite(x.s)&&isFinite(x.e)&&+x.e>+x.s)?{s:+x.s,e:+x.e}:null):undefined,co:l.co===true?true:undefined,un:(l.co===true&&l.un===true)?true:undefined,cu:Array.isArray(l.cu)?l.cu.map(v=>v===true):undefined,text:String(l.text||''),ct:typeof l.ct==='string'?l.ct:undefined,cf:Array.isArray(l.cf)?l.cf.map(v=>Math.max(0,Math.min(GL.length,v|0))):[],act:Array.isArray(l.act)?l.act.map(a=>{const n=normAct(a);if(!n)return null;const s=Number.isInteger(a.s)?a.s:a.k;if(!Number.isInteger(s)||s<0)return null;const e=Number.isInteger(a.e)&&a.e>=s?a.e:s;return{s,e,t:n.t,m:n.m,x:n.x||undefined,b:n.b,o:n.o,w:n.t==='jump'?(a.w&&isFinite(a.w.s)?{s:+a.w.s}:undefined):(a.w&&isFinite(a.w.s)&&isFinite(a.w.e)&&+a.w.e>+a.w.s)?{s:+a.w.s,e:+a.w.e}:undefined}}).filter(Boolean):[]}))}});
   const ch=((j&&j.chars)||[]).filter(c=>c&&/^[\w-]+$/.test(c.id||'')).map(c=>({id:c.id,name:String(c.name||''),color:okHex(c.color)}));
   return{songs,chars:ch};
 }
@@ -705,7 +766,7 @@ function beatLoop(){
   requestAnimationFrame(beatLoop);
   metroTick();
   const ws=$('winStamp');ws.hidden=!armedWin;
-  if(armedWin){const label=armedWin.s==null?'⏺ 콜 시작 찍기 (Space)':'⏹ 콜 끝 찍기 (Space)';if(ws.textContent!==label)ws.textContent=label}
+  if(armedWin){const label=isJump(cur&&cur.lines[armedWin.i],armedWin.kind,armedWin.k)?'⏺ 점프 시점 찍기 (Space)':armedWin.s==null?'⏺ 콜 시작 찍기 (Space)':'⏹ 콜 끝 찍기 (Space)';if(ws.textContent!==label)ws.textContent=label}
   const bar=$('tempobar');
   if(!cur||!ready||adShown||document.body.classList.contains('editing')){bar.classList.remove('show');lastBeatKey='';return}
   const t=nowT();
@@ -768,7 +829,7 @@ const nonBlank=line=>line.split('|').filter(p=>p.trim()!=='');
 function rangeAt(l,x){for(const a of (l.act||[])){const s=a.s??a.k,e=a.e??s;if(x>=s&&x<=e){const n=normAct(a);if(n)return{s,e,t:n.t,m:n.m,x:n.x,b:n.b,o:n.o,w:a.w}}}return null}
 const callParts=l=>Math.max(1,...ctText(l).split('\n').map(x=>nonBlank(x).length));
 const toolName=t=>{const q=TOOLS.find(v=>v.id===t);return q?q.name.replace(/\(.*\)/,''):''};
-const winAttr=w=>w?` data-ws="${+w.s}" data-we="${+w.e}"`:'';
+const winAttr=w=>w?` data-ws="${+w.s}" data-we="${w.e==null?+w.s+.8:+w.e}"`:'';
 function callLine(line,i,l){
   let k=-1;const cells=[];
   line.split('|').forEach(p=>{
@@ -804,11 +865,12 @@ const blkCall=(l,pre=[],post=[])=>{
   const rows=ctText(l).split('\n');
   return rows.map((x,i)=>`<span class="${i?'sub':'main'}">${i===0?pre.map(coRuby).join(''):''}${callLine(x,i,l)}${i===0?post.map(coRuby).join('')+(l.co&&l.un?UNS:''):''}</span>`).join('')||'♪';
 };
-const fw=w=>w?(+w.s).toFixed(1)+'–'+(+w.e).toFixed(1)+'초':'';
+const fw=w=>w?(+w.s).toFixed(1)+(w.e==null?'':'–'+(+w.e).toFixed(1))+'초':'';
+const isJump=(l,kind,k)=>kind==='act'&&!!(l&&l.act&&l.act[k]&&l.act[k].t==='jump');
 function winBtns(l,i,kind,k){
   const w=kind==='part'?((l.cw&&l.cw[k])||null):((l.act&&l.act[k]&&l.act[k].w)||null);
   const arm=armedWin&&armedWin.i===i&&armedWin.kind===kind&&armedWin.k===k;
-  return `<button class="ob win${arm?' on':''}" data-i="${i}" data-kind="${kind}" data-k="${k}" title="재생하면서 Space로 시작·끝을 찍어요">${arm?(armedWin.s==null?'⏺ Space로 시작':'⏹ Space로 끝'):'⏱ '+(w?fw(w):'구간 찍기')}</button>${w?`<button class="ob winclr" data-i="${i}" data-kind="${kind}" data-k="${k}" aria-label="구간 지우기">✕</button>`:''}`;
+  return `<button class="ob win${arm?' on':''}" data-i="${i}" data-kind="${kind}" data-k="${k}" title="${isJump(l,kind,k)?'재생하면서 Space로 점프 시점을 찍어요':'재생하면서 Space로 시작·끝을 찍어요'}">${arm?(isJump(l,kind,k)?'⏺ Space로 찍기':armedWin.s==null?'⏺ Space로 시작':'⏹ Space로 끝'):'⏱ '+(w?fw(w):isJump(l,kind,k)?'시점 찍기':'구간 찍기')}</button>${w?`<button class="ob winclr" data-i="${i}" data-kind="${kind}" data-k="${k}" aria-label="구간 지우기">✕</button>`:''}`;
 }
 function callDyn(l,i){
   const n=callParts(l),f=nonBlank(ctText(l).split('\n')[0]);let h='';
@@ -820,8 +882,8 @@ function callDyn(l,i){
     return `<button class="chb${inSel?' sel':''}${r?' has':''}" data-i="${i}" data-x="${x}" aria-label="${esc(ch)} 글자 선택">${r&&x===r.s?`<span class="ico">${r.x?`<span class="cl">${esc(r.x)}</span>`:gic(r.t,r.m)}</span>`:''}${ch===' '?'&nbsp;':esc(ch)}</button>`}).join('')}</div>`;
   if(mine&&mine.e==null)h+=`<p class="hint" style="margin:6px 0 0">시작 글자를 골랐어요. 끝 글자를 눌러주세요 (한 글자만이면 같은 글자를 한 번 더).</p>`;
   if(mine&&mine.e!=null)h+=`<div class="pal"><span class="lab">“${esc(plain.slice(mine.s,mine.e+1).join('').slice(0,10))}” 구간의 콜 문구</span><input class="cx" type="text" data-i="${i}" value="${esc(mine.x||'')}" placeholder="예: 후후, 하이하이" aria-label="콜 문구"></div><div class="pal"><span class="lab">도구</span><button class="ab${mine.t?'':' on'}" data-i="${i}" data-tool="">없음</button>${TOOLS.map(q=>`<button class="ab${mine.t===q.id?' on':''}" data-i="${i}" data-tool="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>${mine.t&&mine.t!=='clap'&&mine.t!=='jump'?`<div class="pal"><span class="lab">동작</span>${MOTIONS.filter(q=>mine.t==='head'?q.id==='bang':mine.t==='jump'?q.id==='hop':!['bang','hop','tap'].includes(q.id)).map(q=>`<button class="ab${mine.m===q.id?' on':''}" data-i="${i}" data-motion="${q.id}">${q.svg} ${q.name}</button>`).join('')}</div>`:''}<div class="pal"><button class="ab apply" data-i="${i}" data-place="1">배치하기</button></div>`;
-  if(mine&&mine.e!=null&&mine.t)h+=`<div class="pal"><span class="lab">박자</span>${[2,4,8].map(v=>`<button class="ab${(mine.b||4)===v?' on':''}" data-i="${i}" data-beat="${v}">${v}비트</button>`).join('')}<button class="ab${mine.o?' on':''}" data-i="${i}" data-off="1">엇박</button></div>`;
-  if(acts.length)h+=`<p class="lab" style="margin:8px 0 0">배치된 콜</p>${acts.map((z,idx)=>{const s=z.s??z.k,e=z.e??s,n=normAct(z);if(!n)return '';const b=esc(plain.slice(s,e+1).join('').slice(0,8));return `<div class="pal"><span class="lab">“${b}”</span>${n.t?gic(n.t,n.m)+`<select class="rb" data-i="${i}" data-idx="${idx}" aria-label="${b} 박자">${[2,4,8].map(v=>`<option value="${v}"${(n.b||4)===v?' selected':''}>${v}비트</option>`).join('')}</select><label class="unl"><input type="checkbox" class="ro" data-i="${i}" data-idx="${idx}"${n.o?' checked':''}> 엇박</label>`:''}<input class="cxe" type="text" data-i="${i}" data-idx="${idx}" value="${esc(n.x)}" placeholder="${n.t?'비우면 아이콘만 표시':'콜 문구'}" aria-label="${b} 콜 문구"><button class="ab" data-i="${i}" data-rm="${idx}" aria-label="콜 삭제">✕</button>${winBtns(l,i,'act',idx)}</div>`}).join('')}`;
+  if(mine&&mine.e!=null&&mine.t&&mine.t!=='jump')h+=`<div class="pal"><span class="lab">박자</span>${[2,4,8].map(v=>`<button class="ab${(mine.b||4)===v?' on':''}" data-i="${i}" data-beat="${v}">${v}비트</button>`).join('')}<button class="ab${mine.o?' on':''}" data-i="${i}" data-off="1">엇박</button></div>`;
+  if(acts.length)h+=`<p class="lab" style="margin:8px 0 0">배치된 콜</p>${acts.map((z,idx)=>{const s=z.s??z.k,e=z.e??s,n=normAct(z);if(!n)return '';const b=esc(plain.slice(s,e+1).join('').slice(0,8));return `<div class="pal"><span class="lab">“${b}”</span>${n.t==='jump'?gic(n.t,n.m):n.t?gic(n.t,n.m)+`<select class="rb" data-i="${i}" data-idx="${idx}" aria-label="${b} 박자">${[2,4,8].map(v=>`<option value="${v}"${(n.b||4)===v?' selected':''}>${v}비트</option>`).join('')}</select><label class="unl"><input type="checkbox" class="ro" data-i="${i}" data-idx="${idx}"${n.o?' checked':''}> 엇박</label>`:''}<input class="cxe" type="text" data-i="${i}" data-idx="${idx}" value="${esc(n.x)}" placeholder="${n.t?'비우면 아이콘만 표시':'콜 문구'}" aria-label="${b} 콜 문구"><button class="ab" data-i="${i}" data-rm="${idx}" aria-label="콜 삭제">✕</button>${winBtns(l,i,'act',idx)}</div>`}).join('')}`;
   return h;
 }
 function updDyn(i){const el=$('callRows').querySelector(`.cb[data-i="${i}"] .cdyn`);if(el&&cur&&cur.lines[i])el.innerHTML=callDyn(cur.lines[i],i)}
@@ -845,7 +907,7 @@ $('callAddEnd').onclick=()=>cur&&addCo(cur.lines.length);
 function armWin(i,kind,k){
   armedWin={i,kind,k,s:null};
   const t=lineTime(i);if(t!=null&&ready){player.seekTo(Math.max(0,t-1.5),true);player.playVideo()}
-  setStatus('콜이 시작되는 순간 Space, 끝나는 순간 Space (또는 위의 찍기 버튼)');
+  setStatus(isJump(cur.lines[i],kind,k)?'점프하는 순간 Space를 한 번 눌러요 (또는 위의 찍기 버튼)':'콜이 시작되는 순간 Space, 끝나는 순간 Space (또는 위의 찍기 버튼)');
 }
 $('winStamp').onclick=e=>{e.currentTarget.blur();winSpace()};
 function winSpace(){
@@ -854,6 +916,10 @@ function winSpace(){
   const a=armedWin,raw=nowT();let t=raw;
   if(snapCfg().on){const sn=snapT(raw);if(sn!=null)t=sn}
   t=Math.max(0,Math.round(t*100)/100);
+  if(isJump(cur.lines[a.i],a.kind,a.k)){
+    cur.lines[a.i].act[a.k].w={s:t};armedWin=null;updDyn(a.i);renderLyrics();
+    setStatus('점프 시점을 정했어요: '+t.toFixed(2)+'초 (저장을 눌러야 반영돼요)');return;
+  }
   if(a.s==null){a.s=t;updDyn(a.i);setStatus('시작 '+t.toFixed(2)+'초 — 콜이 끝나는 순간 Space');return}
   if(t<=a.s)return setStatus('끝이 시작보다 빨라요. 다시 Space로 끝을 찍어주세요');
   const l=cur.lines[a.i],w={s:a.s,e:t},i=a.i;
@@ -900,7 +966,7 @@ $('callRows').addEventListener('click',e=>{
     const tx=(selChar.x||'').trim();
     if(!tx&&!selChar.t)return setStatus('콜 문구를 입력하거나 도구를 골라주세요');
     l.act=(l.act||[]).filter(z=>{const zs=z.s??z.k,ze=z.e??zs;return ze<s0||zs>en});
-    const item={s:s0,e:en,t:selChar.t,m:selChar.t?selChar.m:'',x:tx||undefined,b:selChar.t&&selChar.b!==4?selChar.b:undefined,o:(selChar.t&&selChar.o)||undefined},prev=armedWin&&armedWin.i;l.act.push(item);l.act.sort((p,q)=>(p.s??p.k)-(q.s??q.k));
+    const item={s:s0,e:en,t:selChar.t,m:selChar.t?selChar.m:'',x:tx||undefined,b:selChar.t&&selChar.t!=='jump'&&selChar.b!==4?selChar.b:undefined,o:(selChar.t&&selChar.t!=='jump'&&selChar.o)||undefined},prev=armedWin&&armedWin.i;l.act.push(item);l.act.sort((p,q)=>(p.s??p.k)-(q.s??q.k));
     selChar=null;armWin(i,'act',l.act.indexOf(item));if(prev!=null&&prev!==i)updDyn(prev);updDyn(i);renderLyrics()}
 });
 $('callRows').addEventListener('input',e=>{const c=e.target;
@@ -1218,7 +1284,14 @@ if(SITE==='viewer')buildFilters();
 let savedMode='normal';if(SITE==='editor'){try{savedMode=localStorage.getItem('lyricsync:mode')==='call'?'call':'normal'}catch(e){}}
 loadDb();renderChars();refreshLib();render();setMode(savedMode);if(SITE==='viewer')loadShared();
 if(SITE==='viewer'&&lsGet(HK)!=='1'&&lsGet(SK)!==VERSION&&PATCHNOTES.some(n=>n.v===VERSION))openPatch(false);
-if(SITE==='viewer'&&lsGet(GK)!=='1')openGuide();
+// ★ 피드백 받을 주소(구글 폼 등)를 넣으면 링크가 나타나요
+const FEEDBACK_URL='';
+if(FEEDBACK_URL)document.querySelectorAll('.fb').forEach(a=>{a.href=FEEDBACK_URL;a.hidden=false});
+const WK='bdcg:seenWelcome';
+const wStep=n=>document.querySelectorAll('#welcome .wp').forEach((p,i)=>p.hidden=i!==n);
+$('wNext').onclick=()=>{wStep(1);$('wGuide').focus()};
+$('wGuide').onclick=()=>{lsSet(WK,'1');$('welcome').classList.add('hide');openGuide()};
+if(SITE==='viewer'&&lsGet(WK)!=='1'){$('welcome').classList.remove('hide');$('wNext').focus()}
 if(SITE==='editor'&&!Object.keys(db).length)$('impBox').open=true;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('guide').classList.contains('hide'))closeGuide();else if(!$('notice').classList.contains('hide'))$('notice').classList.add('hide');else if(!$('patch').classList.contains('hide'))closePatch();else if(cur)hideIntro()}});
 </script>
