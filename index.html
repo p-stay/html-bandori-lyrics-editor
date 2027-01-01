@@ -247,6 +247,18 @@ body.viewer .sc{flex-direction:row;align-items:center;gap:12px;padding:8px}
 body.vo .modebar .guideOpen{position:absolute;right:130px;top:10px;box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:99px;white-space:nowrap}
 /* 휴대폰: 박자 표시줄은 가사를 가리지 않게 화면 아래에 */
 body.vo .tbin{position:fixed;left:50%;transform:translateX(-50%);top:auto;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:center;max-width:calc(100% - 16px)}
+/* 콜 설명 팝업 크기: 화면 안에 들어오게, 넘치면 아이콘 부분만 스크롤 */
+#guide .mcard{width:min(380px,100%);max-height:100%;padding:14px;gap:8px;font-size:.85rem}
+#guide h2{font-size:1.05rem}
+#guide .gl-list{gap:4px}
+#guide .sw{width:12px;height:12px;line-height:12px;border-radius:3px}
+#guideIcons{overflow:auto;min-height:0}
+#guide #guideIcons h3{margin:4px 0;font-size:.85rem}
+#guide .gl-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#guide .gl-grid div{padding:5px 2px;gap:2px;font-size:.68rem;border-radius:8px;word-break:keep-all}
+#guide .gl-grid svg{width:18px;height:18px}
+#guide .row{justify-content:center;flex:none}
+#guideOk{width:100%;padding:8px}
 /* 휴대폰 가독성 */
 body.vo .modebar{height:auto;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 body.vo .modebar .seg,body.vo .modebar .guideOpen{position:static;box-shadow:none}
@@ -264,6 +276,19 @@ body.vo .ln .sub{font-size:.75em;line-height:1.55;font-weight:500;opacity:1;marg
 body.vo .ln.call{font-size:1.25rem;line-height:1.6;color:var(--text)}
 body.vo .ln:not(.co) .main .cp.gl{font-size:1.08em}
 body.vo .ln .main .cof .cp.gl,body.vo .cof .cp{font-size:1em}
+/* 휴대폰: 다음 가사가 보이게 촘촘하게 */
+body.vo aside{grid-template-columns:minmax(0,40%) minmax(0,1fr);padding:6px 10px;gap:3px 8px}
+body.vo #title{font-size:.85rem;-webkit-line-clamp:2}
+body.vo #vobar button{padding:5px 10px;font-size:.8rem}
+body.vo #infoBox{padding:3px 10px;font-size:.75rem}
+body.vo .modebar{padding:3px 10px}
+body.vo .modebar .guideOpen{font-size:.75rem;padding:3px 10px}
+body.vo .modebar .mbtn{font-size:.8rem;padding:4px 14px}
+body.vo.call #lyrics{padding-top:10vh}
+body.vo .ln{font-size:1.08rem;line-height:1.4;padding:4px 8px;margin:0}
+body.vo .ln.call{font-size:1.05rem;line-height:1.45}
+body.vo .ln .sub{font-size:.76em;line-height:1.4;margin-top:1px}
+body.vo .tbin{padding:2px 10px;font-size:.72rem;bottom:calc(6px + env(safe-area-inset-bottom))}
 /* 노래 정보 · 패치노트 */
 #infoEdit input{flex:1 1 45%;min-width:0}
 #infoBox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel);font-size:.85rem}
@@ -1153,7 +1178,7 @@ setInterval(()=>{
   {const sA=tempoAt(nowT());[...els].forEach(el=>{if(!el.classList.contains('on'))return;if(sA){const bar=60/sA.bpm*sA.n*8;el.style.setProperty('--bd',(-(((nowT()-metroAdj/1000-sA.t)%bar+bar)%bar))+'s')}else el.style.removeProperty('--bd')})}
   if(Date.now()<userScrollUntil)return;
   const box=$('viewSec').clientHeight;const el=$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
-  const y=el.offsetTop-box*(callMode?0.35:0.2);
+  const y=el.offsetTop-box*(document.body.classList.contains('vo')?(callMode?0.16:0.08):(callMode?0.35:0.2));
   $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
 
