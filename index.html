@@ -340,6 +340,7 @@ body.call .tempobar.show{display:block;position:sticky;top:0;height:0;z-index:5}
       <button id="apply">붙여넣은 가사 적용</button>
       <button id="stamp" class="primary">지금 찍기 (Space)</button>
       <label class="unl" title="박자 구간이 정해진 곡에서 가장 가까운 박으로 시간을 보정해요"><input type="checkbox" id="snapOn" checked> 박자 스냅</label><select id="snapDiv" aria-label="스냅 단위"><option value="1">1박</option><option value="2" selected>½박</option><option value="4">¼박</option></select>
+      <button id="reRec" title="기존 시간은 그대로 두고, 고른 줄부터 차례로 덮어써요">⏺ 시간 다시 녹음</button>
       <button id="undo">되돌리기</button>
       <button id="clrAll">시간 전부 지우기</button>
       <button id="m1">−0.1초</button>
@@ -366,6 +367,7 @@ window.addEventListener('error',e=>{const el=document.getElementById('status');i
 const KEY='lyricsync:v1';
 let db={};let player=null,ready=false,cur=null; // cur={id,title,lines:[{t,text}]}
 let next=0,sel=-1,activeIdx=-1;
+let re=null,reFor=null,reHist=[]; // 다시 녹음: 덮어쓸 위치, 대상 곡, 되돌리기 기록
 
 const CKEY='lyricsync:chars:v1';let chars=[];
 let shared={},sharedChars=[],sharedLoaded=false;
@@ -810,7 +812,9 @@ function fit(t){if(!t.scrollHeight)return;t.style.height='auto';t.style.height=t
 function fitAll(){$('rows').querySelectorAll('.et').forEach(fit)}
 function renderRows(){
   const L=cur?cur.lines:[];
-  const nn=L.findIndex(l=>!l.co&&l.t==null);next=nn<0?L.length:nn;
+  if(re!=null&&reFor!==cur)re=null;
+  const nn=L.findIndex((l,i)=>!l.co&&(re!=null?i>=re:l.t==null));next=nn<0?L.length:nn;
+  $('reRec').textContent=re!=null?'⏹ 다시 녹음 끝내기':'⏺ 시간 다시 녹음';$('reRec').classList.toggle('primary',re!=null);
   $('rows').innerHTML=L.map((l,i)=>l.co?'':`<div class="r${i===sel?' sel':''}${i===next?' next':''}" data-i="${i}" data-n="${nParts(l.text)}"><span class="t${l.t!=null?' set':''}">${fmt(l.t)}</span><div><textarea class="et" data-i="${i}" rows="${Math.max(1,l.text.split('\n').length)}" aria-label="가사 수정">${esc(l.text)}</textarea><div class="cw">${chipsFor(l,i)}</div></div><div class="acts">${l.t!=null?`<button class="tc" data-clr="${i}" aria-label="시간 지우기" title="시간만 지우기">시간 ✕</button>`:''}<button class="x" data-del="${i}" aria-label="이 묶음 삭제" title="이 묶음 삭제">🗑</button></div></div>`).join('');
   fitAll();
 }
@@ -827,17 +831,29 @@ $('apply').onclick=()=>{
   const nn2=$('raw').value.split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).filter(Boolean).map(text=>{const q=pool[key(text)],o=(q&&q.length)?q.shift():null;return {t:o?o.t:null,c:o?o.c:[],seg:o?o.seg:[],ct:o?o.ct:undefined,cf:o?o.cf:[],act:o?o.act:[],un:o?o.un:undefined,cu:o?o.cu:undefined,cw:o?o.cw:undefined,text}});
   const out=[];let ci=0;for(let q=0;q<=nn2.length;q++){while(ci<cos.length&&Math.min(cos[ci].after,nn2.length)===q){out.push(cos[ci].l);ci++}if(q<nn2.length)out.push(nn2[q])}
   cur.lines=out;
-  sel=-1;render();
+  sel=-1;re=null;render();
 };
 function nowT(){return player&&ready?player.getCurrentTime():0}
 function stamp(){
   if(!cur||!cur.lines.length||next>=cur.lines.length)return;
   if(isAd())return setStatus('광고 중에는 시간을 찍을 수 없어요');
-  cur.lines[next].t=stampTime();sel=next;renderRows();
+  const l=cur.lines[next];if(re!=null){reHist.push({l,t:l.t});re=next+1}
+  l.t=stampTime();sel=next;renderRows();
+  if(re!=null&&next>=cur.lines.length)setStatus('마지막 줄까지 다시 찍었어요. “다시 녹음 끝내기”를 누르고 저장하세요');
   $('rows').querySelector('.r.next')?.scrollIntoView({block:'center',behavior:'smooth'});
 }
 $('stamp').onclick=stamp;
-$('undo').onclick=()=>{if(!cur)return;let i=Math.min(next,cur.lines.length)-1;while(i>=0&&(cur.lines[i].co||cur.lines[i].t==null))i--;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
+$('reRec').onclick=()=>{
+  if(!cur||!cur.lines.length)return setStatus('먼저 가사를 입력해주세요');
+  if(re!=null){re=null;renderRows();return setStatus('다시 녹음을 끝냈어요. 안 찍은 줄은 원래 시간 그대로예요')}
+  re=sel>=0?sel:0;reFor=cur;reHist=[];renderRows();
+  const t=cur.lines[next]&&cur.lines[next].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-3),true);
+  $('rows').querySelector('.r.next')?.scrollIntoView({block:'center',behavior:'smooth'});
+  setStatus('표시된 줄부터 Space로 덮어써요. 다른 줄을 누르면 거기서부터 시작해요');
+};
+$('undo').onclick=()=>{if(!cur)return;
+  if(re!=null){const h=reHist.pop();if(!h)return setStatus('되돌릴 게 없어요');const j=cur.lines.indexOf(h.l);if(j<0)return;h.l.t=h.t;re=sel=j;renderRows();return}
+  let i=Math.min(next,cur.lines.length)-1;while(i>=0&&(cur.lines[i].co||cur.lines[i].t==null))i--;if(i>=0){cur.lines[i].t=null;sel=i;renderRows()}};
 const snapCfg=()=>({on:$('snapOn').checked,div:+$('snapDiv').value||2});
 let snapHint=false;
 function snapT(raw){
@@ -883,8 +899,9 @@ $('rows').addEventListener('change',e=>{const t=e.target.closest('.et');if(!t)re
 $('rows').onclick=e=>{if(e.target.closest('.et'))return;
   const tc=e.target.closest('.tc');if(tc){cur.lines[+tc.dataset.clr].t=null;sel=+tc.dataset.clr;renderRows();return}
   const ch=e.target.closest('.chip');if(ch){const l=cur.lines[+ch.dataset.i],pk=+ch.dataset.k;let arr;if(pk<0){l.c=l.c||[];arr=l.c}else{l.seg=l.seg||[];while(l.seg.length<=pk)l.seg.push([]);l.seg[pk]=l.seg[pk]||[];arr=l.seg[pk]}const id=ch.dataset.id,k=arr.indexOf(id);if(k>=0)arr.splice(k,1);else{if(id==='__all')arr.length=0;else{const a=arr.indexOf('__all');if(a>=0)arr.splice(a,1)}arr.push(id)}renderLyrics();renderRows();return}
-  const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;render();return}
-  const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(t!=null&&ready)player.seekTo(Math.max(0,t-0.5),true);renderRows()};
+  const d=e.target.closest('.x');if(d){cur.lines.splice(+d.dataset.del,1);sel=-1;re=null;render();return}
+  const r=e.target.closest('.r');if(!r)return;sel=+r.dataset.i;const t=cur.lines[sel].t;if(re!=null)re=sel;
+  if(t!=null&&ready)player.seekTo(Math.max(0,t-(re!=null?3:0.5)),true);renderRows()};
 let unsT=0;
 $('lyrics').onclick=e=>{
   const u=e.target.closest('.uns');
