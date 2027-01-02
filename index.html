@@ -360,6 +360,17 @@ body.vo.editing #infoBox{display:none}
 #guide .gl-list{background:var(--bg);border-radius:14px;padding:10px 12px}
 #guide .gl-grid div{border:0;background:var(--bg)}
 @media(prefers-reduced-motion:reduce){#welcome .mcard,#guide .mcard{animation:none}}
+/* 일반 모드: 현재 줄 강조 + 색 대비 */
+body:not(.call) .ln{opacity:.5;padding:.4em .6em;border-left:6px solid transparent;border-radius:10px}
+body:not(.call) .ln.past{opacity:.22}
+body:not(.call) .ln.on{opacity:1;transform:none;background:#fff;border-left-color:#e11d78;box-shadow:0 0 0 2px #e11d78,0 8px 24px rgba(225,29,120,.18)}
+body:not(.call) .ln .p{color:color-mix(in srgb,var(--c,#1c2033) 80%,#000)}
+body:not(.call) .ln .p.g{color:transparent;filter:brightness(.82)}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:3px}
+.who b{font-size:.72rem;line-height:1.6;padding:0 8px;border-radius:99px;background:var(--c);color:var(--fg)}
+/* 콜 모드: 콜이 남은 이전 줄은 유지, 다음 줄은 약하게 */
+body.call .ln.on.soft{opacity:.88;transform:none;background:transparent;border-left-color:transparent}
+body.call .ln.hold{opacity:1;background:#fff;box-shadow:0 0 0 2px var(--call),0 8px 24px rgba(255,138,31,.2);border-radius:10px}
 </style>
 </head>
 <body>
@@ -790,6 +801,14 @@ const sameAsShared=()=>cur&&cur.src==='shared'&&shared[cur.id]&&JSON.stringify(c
 
 function lineTime(i){const L=cur.lines;if(!L[i].co)return L[i].t;for(let k=i-1;k>=0;k--)if(!L[k].co)return L[k].t;return null}
 function anchorText(i){const L=cur.lines;for(let k=i-1;k>=0;k--)if(!L[k].co)return '“'+L[k].text.split('\n')[0].replace(/\|/g,'').slice(0,12)+'”';return '맨 처음'}
+// 부르는 사람이 바뀌는 줄에 이름표
+const singers=l=>{const n=nParts(l.text),ids=[];for(let k=0;k<n;k++)ids.push(...idsFor(l,k));return[...new Set(ids)]};
+function whoTag(i){
+  const L=cur.lines,ids=singers(L[i]);let k=i-1;while(k>=0&&L[k].co)k--;
+  if(!ids.length||(k>=0&&singers(L[k]).join()===ids.join()))return '';
+  const h=ids.map(id=>id==='__all'?{name:'전체',color:'#111111'}:allChars().find(c=>c.id===id)).filter(Boolean).map(c=>`<b style="--c:${okHex(c.color)};--fg:${fgOn(c.color)}">${esc(c.name)}</b>`).join('');
+  return h?`<span class="who">${h}</span>`:'';
+}
 function renderLyrics(){
   const L=cur?cur.lines:[];
   $('empty').style.display=L.length?'none':'grid';
@@ -800,7 +819,7 @@ function renderLyrics(){
     if(callMode&&hasLyric&&l.co)return '';
     if(!l.co)anc=i;
     if(!callMode&&l.co)return '';
-    return `<div class="ln${callMode?' call':''}${callMode&&l.co?' co':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}" data-anc="${anc}"${lead.length&&anc===i&&L.findIndex(x=>!x.co)===i?' data-lead="1"':''}>${callMode?blkCall(l,L.findIndex(x=>!x.co)===i?lead:[],after[i]||[]):blk(l.text,l)}</div>`}).join('');
+    return `<div class="ln${callMode?' call':''}${callMode&&l.co?' co':''}${callMode&&(l.act||[]).length?' hasact':''}" data-i="${i}" data-anc="${anc}"${lead.length&&anc===i&&L.findIndex(x=>!x.co)===i?' data-lead="1"':''}>${callMode?blkCall(l,L.findIndex(x=>!x.co)===i?lead:[],after[i]||[]):whoTag(i)+blk(l.text,l)}</div>`}).join('');
   if(SITE==='viewer'&&L.length)$('lyrics').insertAdjacentHTML('beforeend','<div class="credit">비영리 팬 제작 · 곡과 가사의 저작권은 각 권리자에게 있어요<br><button class="noticeOpen">이용 안내</button></div>');
   activeIdx=-2;
 }
@@ -1230,6 +1249,7 @@ $('tabView').onclick=()=>tab(false);$('tabEdit').onclick=()=>tab(true);
 let userScrollUntil=0;
 ['wheel','touchmove'].forEach(ev=>$('viewSec').addEventListener(ev,()=>{userScrollUntil=Date.now()+4000},{passive:true}));
 // 재생 위치에 맞춰 스크롤
+let holdKey='';
 setInterval(()=>{
   if(!cur||!ready||!cur.lines.length||document.body.classList.contains('editing'))return;
   if(isAd()){if(!adShown){adShown=true;setStatus('광고 재생 중 — 광고가 끝나면 가사가 이어져요')}return}
@@ -1238,12 +1258,14 @@ setInterval(()=>{
   const secT=tempoAt(nowT()),tKey=cur.id+(secT?secT.bpm+'/'+secT.n:'');
   if(tKey!==lastTempoKey){lastTempoKey=tKey;if(secT)$('lyrics').style.setProperty('--beat',(60/secT.bpm)+'s');else $('lyrics').style.removeProperty('--beat')}
   cur.lines.forEach((l,i)=>{if(l.t!=null&&l.t<=t&&!l.co)idx=i});
-  if(idx===activeIdx)return;activeIdx=idx;
-  const els=$('lyrics').children;
-  [...els].forEach(el=>{const q=+el.dataset.anc;el.classList.toggle('on',q===idx||(idx<0&&el.dataset.lead==='1'));el.classList.toggle('past',q<idx)});
+  const els=$('lyrics').children,now=nowT();
+  const held=callMode?[...els].filter(el=>el.dataset.anc!=null&&+el.dataset.anc<idx&&[...el.querySelectorAll('[data-ws]')].some(w=>+w.dataset.we>now)):[];
+  const hk=held.map(el=>el.dataset.i).join();
+  if(idx===activeIdx&&hk===holdKey)return;activeIdx=idx;holdKey=hk;
+  [...els].forEach(el=>{const q=+el.dataset.anc;el.classList.toggle('on',q===idx||(idx<0&&el.dataset.lead==='1'));const h=held.includes(el);el.classList.toggle('hold',h);el.classList.toggle('soft',held.length>0&&q===idx);el.classList.toggle('past',q<idx&&!h)});
   {const sA=tempoAt(nowT());[...els].forEach(el=>{if(!el.classList.contains('on'))return;if(sA){const bar=60/sA.bpm*sA.n*8;el.style.setProperty('--bd',(-(((nowT()-metroAdj/1000-sA.t)%bar+bar)%bar))+'s')}else el.style.removeProperty('--bd')})}
   if(Date.now()<userScrollUntil)return;
-  const box=$('viewSec').clientHeight;const el=$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
+  const box=$('viewSec').clientHeight;const el=held[0]||$('lyrics').querySelector('.ln[data-i="'+Math.max(idx,0)+'"]')||els[0];if(!el)return;
   const y=el.offsetTop-box*(document.body.classList.contains('vo')?(callMode?0.16:0.08):(callMode?0.35:0.2));
   $('viewSec').scrollTo({top:Math.max(y,0),behavior:'smooth'});
 },100);
