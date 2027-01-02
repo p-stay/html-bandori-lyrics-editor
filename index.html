@@ -364,9 +364,11 @@ body.vo.editing #infoBox{display:none}
 body:not(.call) .ln{opacity:.5;padding:.4em .6em;border-left:6px solid transparent;border-radius:10px}
 body:not(.call) .ln.past{opacity:.22}
 body:not(.call) .ln.on{opacity:1;transform:none;background:#fff;border-left-color:transparent;box-shadow:0 4px 18px rgba(28,32,51,.16)}
-/* 콜 모드: 콜이 남은 이전 줄은 유지, 다음 줄은 약하게 */
-body.call .ln.on.soft{opacity:.88;transform:none;background:transparent;border-left-color:transparent}
-body.call .ln.hold{opacity:1;background:#fff;box-shadow:0 4px 18px rgba(28,32,51,.16);border-radius:10px}
+/* 콜 모드: 배경·테두리 없이 진하기로만 구분 */
+body.call #lyrics .ln{background:transparent;box-shadow:none;border-left-color:transparent;transform:none;opacity:.4}
+body.call #lyrics .ln.past{opacity:.22}
+body.call #lyrics .ln.on,body.call #lyrics .ln.hold{opacity:1}
+body.call #lyrics .ln.on.soft{opacity:.75}
 </style>
 </head>
 <body>
